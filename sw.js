@@ -1,4 +1,4 @@
-const prefix='caddie-'+self.registration.scope+'@',version=prefix+'2.0.1'
+const prefix='caddie-'+self.registration.scope+'@',version=prefix+'3.0.0'
 const files=['./','index.html','manifest.webmanifest','sw.js']
 self.oninstall=e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})))))
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()))
