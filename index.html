@@ -2,6 +2,7 @@
 .tools{flex-direction:column;right:5px;bottom:5px;gap:4px}.tools button{padding:5px;font-size:13px;min-height:39px}canvas#field{height:clamp(245px,calc(100svh - 560px),410px)}.frame:has(+small+.row:not(.metrics)) canvas#field{height:45svh}
 sup{font-size:10px;color:#729f80}header button{font-size:13px;letter-spacing:0;padding:7px;min-height:36px}header{font-size:16px;padding:6px 0}header img{width:26px}canvas#field{height:50svh}.frame{margin-bottom:3px}.frame.step0 canvas#field{height:clamp(240px,calc(100svh - 386px - env(safe-area-inset-bottom) - env(safe-area-inset-top)),68svh)}.step1 canvas#field{height:36svh}.step2 canvas#field{height:32svh}.sheet{margin:4px 0;border:1px solid #90ceb32b;padding:0 10px 6px;border-radius:22px}.sheet .row{margin:4px 0}.sheet button,.sheet select{font-size:13px;padding:4px}.sheet .primary{font-size:17px;margin:2px 0;min-height:45px}.sheet .mini{max-width:44px;font-size:6px}.sheet .mini b{font-size:11px}#grip{display:block;width:100%;touch-action:none;background:transparent;color:var(--dim);min-height:31px;font-size:12px}#grip:before{content:'';display:block;width:40px;height:4px;border-radius:8px;background:#a4bcaf;margin:0 auto 2px}.glass,#telemetry{position:absolute;background:#0b211de8;color:#fff;left:50%;transform:translateX(-50%);white-space:nowrap;top:7px;padding:6px 11px;font-size:12px;border-radius:20px;pointer-events:none}.glass b{color:#c2f976;font-size:16px}#telemetry{top:auto;bottom:8px;font-size:11px;left:48%}.disc{border:3px solid #ffffff27;outline:1px solid #0002;background:radial-gradient(circle at 50% 50%,transparent 53%,#0002 55%,#fff5 60%,#0001 63%,#fff3 66%,#0003 69%),conic-gradient(from 25deg,#fff1,#fff6,#0001,#fff0,#fff4,#0002,#fff1),var(--c)}.disc b{transform:skew(-20deg);letter-spacing:-4px}#play{flex:1.55}.bag button .disc{margin:auto}hr{opacity:.15} @media(max-width:365px){header{font-size:13px}header img{display:none}.sheet .row{gap:3px}#telemetry{bottom:34px}}
 .hero{background:radial-gradient(ellipse at 98% 20%,#447950,transparent 58%),linear-gradient(130deg,#13362d,#194538);padding:22px;color:white}.hero small{color:#c6fa92;letter-spacing:1.6px;font-weight:700}.hero h2{font-size:26px;letter-spacing:-1px}.drills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;counter-reset:drill}.drills button{text-align:left;padding:14px;min-height:74px}.drills button:before{display:block;counter-increment:drill;content:'0' counter(drill);color:#89b36c;font-size:12px;margin-bottom:5px}progress{width:100%;accent-color:#c2f976;display:block;margin-top:8px}.wind{display:inline-block;color:#c2f976;animation:breeze 2s infinite}@keyframes breeze{50%{opacity:.55}}.glass{max-width:76%}main section{overflow-wrap:anywhere}select{max-width:100%}header{letter-spacing:-.4px}body{font-variant-numeric:tabular-nums}nav button.on{box-shadow:0 2px 8px #0001}
+.live4 #field{visibility:hidden}.web4,.hud4{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;touch-action:none}.live4 :is(.tools,.glass,#telemetry){display:none}.hud4{pointer-events:none;color:white}.hud4 :is(button,select,#stick4){pointer-events:auto;background:#10221cdc;color:white;backdrop-filter:blur(8px);border:1px solid #ffffff38;padding:7px 10px;font-size:13px;border-radius:15px;min-width:40px}.top4,.bottom4,.right4{display:flex;position:absolute;gap:6px;align-items:center}.top4,.bottom4{left:10px;right:10px;justify-content:space-between}.top4{top:calc(10px + env(safe-area-inset-top))}.bottom4{bottom:calc(10px + env(safe-area-inset-bottom))}.right4{right:10px;top:50%;transform:translateY(-50%);flex-direction:column}.bottom4 small,#cine4,#meter4{background:#10241fcc;font-size:12px;padding:7px 12px;color:white;border-radius:18px}#meter4{position:absolute;top:75px;left:8px}#stick4{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;touch-action:none}#stick4 span{display:block;font-size:24px}.live4.full4{position:fixed;inset:0;height:100dvh;background:#153831;z-index:90;margin:0}.full4 .web4{border-radius:0}body:has(.full4){overflow:hidden}.live4:not(.full4) .top4{top:9px}.live4:not(.full4) .bottom4{bottom:9px}.live4:not(.full4){min-height:380px}
 </style><body><header></header><main>Načítám…</main><nav></nav>
 <script>
 (()=>{
@@ -160,7 +161,7 @@ if(ok){
  let lo=Math.min(...vals),hi=Math.max(...vals),dif=vals[50]-vals[0]
  profile=more('Profil ke koši · '+(dif>0?'+':'')+dif.toFixed(1)+' m','<svg viewBox="0 0 300 48" width="100%"><polyline stroke="currentColor" fill="none" stroke-width="2" points="'+vals.map((v,i)=>[i*6,43-(v-lo)*37/Math.max(1,hi-lo)].join(',')).join(' ')+'"/></svg><small>'+vals[0].toFixed(1)+' → '+vals[50].toFixed(1)+' m n. m. · svisle zvětšeno · model po 5 m</small>')
 }
-return ((ok&&tab===0)?row(...['2D','3D · Přelet','3D · Hráč'].map((l,i)=>btn(l,'S.layers.view='+i+';zoomMap(0);render()',i===(p.view||0))))+(p.view?'<small>Tahem otoč, dvěma prsty přibliž. Miř v 2D. Stromy a koše jsou orientační.</small>':''):'')+profile+row(sel([['photo' ,'Letecká'],['hybrid','Hybridní'],['plan','Sportovní'],['minimal','Minimalistická']],p.base,'S.layers.base=this.value;render()'),more('Vrstvy','<p>Elipsy od středu pokrývají 50, 80 a 95 % simulovaných dopadů. Dvěma prsty mapu posuneš, otočíš a přiblížíš.</p>'+[['objects','Překážky'],['rings','Vzdálenosti'],['history','Hody'],['cloud','Rozptyl']].map(([key,title])=>btn(title,"S.layers."+key+"=!S.layers."+key+";render()",p[key])).join('')))+
+return profile+row(sel([['photo' ,'Letecká'],['hybrid','Hybridní'],['plan','Sportovní'],['minimal','Minimalistická']],p.base,'S.layers.base=this.value;render()'),more('Vrstvy','<p>Elipsy od středu pokrývají 50, 80 a 95 % simulovaných dopadů. Dvěma prsty mapu posuneš, otočíš a přiblížíš.</p>'+[['objects','Překážky'],['rings','Vzdálenosti'],['history','Hody'],['cloud','Rozptyl']].map(([key,title])=>btn(title,"S.layers."+key+"=!S.layers."+key+";render()",p[key])).join('')))+
 '<small style="font-size:10px">Ortofoto ČR a DMR 5G © Zeměměřický úřad · <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a> · výřez a překryv</small>';
 };
 
@@ -175,7 +176,7 @@ let base=all||north?0:Math.atan2(b[0]-s[0],b[1]-s[1]),angle=base,a=Math.cos(angl
 let rotate=([x,y])=>[a*x-d*y,-d*x-a*y],pts=(all?c.holes.flatMap(j=>[j.tee,j.basket]):[s,b,...paths.flatMap(p=>p.points)]).map(rotate);
 let bounds=k=>{let v=pts.map(p=>p[k]),l=Math.min(...v),r=Math.max(...v);return [(l+r)/2,Math.max(20,r-l)]};
 let [x,w]=bounds(0),[y,t]=bounds(1),k,x0,y0;
-function is3(){return typeof S!=='undefined'&&prefs().view&&tab===0&&!all&&ground(s)!=null&&ground(b)!=null&&!['drop','pos','edit'].includes((typeof window.currentMode==='function'?window.currentMode():mode))}
+function is3(){return false&&typeof S!=='undefined'&&prefs().view&&tab===0&&!all&&ground(s)!=null&&ground(b)!=null&&!['drop','pos','edit'].includes((typeof window.currentMode==='function'?window.currentMode():mode))}
 function pos(p){let [u,v]=rotate(p);return [W/2+X+(u-x0)*k,H/2+Y+(v-y0)*k]}
 function point(e){let r=el.getBoundingClientRect();return rotate([(e.clientX-r.left-W/2-X)/k+x0,(e.clientY-r.top-H/2-Y)/k+y0])}
 function stroke(p,col,width=1,dash=[],fill){
@@ -208,7 +209,7 @@ else stroke([...p,p[0]],col,2,[],col)
 if(L.objects&&L.base!=='minimal'||mode==='edit')for(let j of c.holes)for(let {type,points:p,user} of j.objects||[]){
 if(photo&&L.base==='photo'&&!user&&mode!=='edit')continue;
 
-if(type==='tree')p.forEach(q=>{dot(q,Math.max(3,2.4*k),'#103627dc','#c6f18c');dot(q,Math.max(2,1.38*k),'#53954a')});
+if(type==='water')stroke([...p,p[0]],'#3cdedd',2,[],'#168aa9bb');else if(type==='bush')p.forEach(q=>dot(q,5,'#8dcc49'));else if(['bench','bin','sign','lamp','obstacle'].includes(type))p.forEach(q=>{dot(q,9,'#784a25','#ffe3ab');label(...pos(q),({bench:'L',bin:'K',sign:'i',lamp:'☼',obstacle:'!'})[type])});else if(type==='tree')p.forEach(q=>{dot(q,Math.max(3,2.4*k),'#103627dc','#c6f18c');dot(q,Math.max(2,1.38*k),'#53954a')});
 else if(type==='path')stroke(p,'#e3bf87',3,[6,5]);
 else stroke(p,'#f9a994',2,[5,4])
 }
@@ -303,7 +304,7 @@ el.onwheel=e=>{e.preventDefault();zoomMap(e.deltaY<0?1.12:1/1.12)};
 
 function mapPage(){
  if(mode==='aim')mode='pan'
- let types=[['tee','Výhoziště'],['basket','Koš'],['tree','Strom / překážka'],['path','Cesta'],['boundary','Hranice']]
+ let types=[['tee','Výhoziště'],['basket','Koš'],['tree','Strom'],['bush','Keř'],['water','Vodní plocha'],['bench','Lavička'],['bin','Odpadkový koš'],['sign','Cedule'],['lamp','Lampa'],['obstacle','Překážka'],['path','Cesta'],['boundary','Hranice']]
  let item=editor?.type||'tee'
  let provenance=k=>esc(h[k+'Source']||'odhad z tabule')
  return field().replace('jump(+this.value)','mapSelect(+this.value)')+row(btn(overview?'Detail jamky':'Celé hřiště','overview=!overview;zoomMap(0);render()'),btn('Posun',"mode='pan';render()",mode==='pan'),btn('Hrát','go(0)'))+
@@ -311,10 +312,10 @@ function mapPage(){
  box('<h3>Jamka '+(S.i+1)+' · '+rnd(dist(h.tee,h.basket))+' m</h3><small>Tabule '+h.length+' m · Výhoziště – '+provenance('tee')+' · Koš – '+provenance('basket')+'</small>'+
  row(sel(types,item,"mapEdit(this.value)"),btn('Zakreslit',"mapEdit('"+item+"')",mode==='edit'))+
  (['tee','basket'].includes(item)?btn('Zaměřit '+(item==='tee'?'výhoziště':'koš')+' GPS',"mapFix('"+item+"')"):'')+
- (editor?'<p>Klepni pro každý bod. Oranžový návrh potvrď uložením.</p>'+row(btn('Vrátit','editor.points.pop();draw()'),btn('Uložit','mapCommit()',true),btn('Zrušit',"editor=null;mode='pan';render()")):'')+
+ (editor?mapAttrs()+'<p>Klepni pro každý bod. Oranžový návrh potvrď uložením.</p>'+row(btn('Vrátit','editor.points.pop();draw()'),btn('Uložit','mapCommit()',true),btn('Zrušit',"editor=null;mode='pan';render()")):'')+
  row(num('Par',h.par,'h.par=+this.value;render()',1,10),'<label>Poznámka<input value="'+esc(h.note)+'" onchange="h.note=this.value;save()"></label>')+
- more('Překážky a čáry · '+h.objects.length,h.objects.map((v,i)=>row(esc(types.find(t=>t[0]===v.type)?.[1])+' · '+(v.user?'vlastní':'odhad'),btn('Odstranit',"if(confirm('Odstranit objekt?')){h.objects.splice("+i+",1);render()}"))).join('')))+
- btn('Export hřiště',"download('hriste.json',JSON.stringify(S.c))"))
+ more('Překážky a čáry · '+h.objects.length,h.objects.map((v,i)=>row(esc(types.find(t=>t[0]===v.type)?.[1])+' · '+(v.user?'vlastní':'odhad'),btn('Upravit','editor=copy(h.objects['+i+']);editor.index='+i+';mapEdit(editor.type)'),btn('Odstranit',"if(confirm('Odstranit objekt?')){editor=null;h.objects.splice("+i+",1);render()}"))).join('')))+
+ btn('Export hřiště',"download('hriste.json',JSON.stringify(S.c))")+'<label>Import jamek JSON<input type=file accept=.json onchange="loadHoles(this.files[0])"></label>')
 }
 function mapSelect(i){if(S.pending||S.round){alert('Během hry změň jamku v režimu Hra.');render();return}S.i=i;resetPos();editor=null;overview=false;mode='pan';render()}
 function mapEdit(type){if(editor?.type!==type)editor={type,points:[]};mode='edit';render()}
@@ -330,11 +331,65 @@ async function mapFix(type){
 }
 function mapCommit(source='ručně'){
  let {type,points}=editor
- if(!points.length||type==='path'&&points.length<2||type==='boundary'&&points.length<3)return alert('Chybí body. Cesta potřebuje 2, hranice alespoň 3.')
+ if(!points.length||type==='path'&&points.length<2||['water','boundary'].includes(type)&&points.length<3)return alert('Chybí body. Cesta potřebuje 2, hranice alespoň 3.')
  if(['tee','basket'].includes(type)){h[type]=points[0];h[type+'Source']=source;resetPos()}
- else if(type==='tree')points.forEach(q=>h.objects.push({type,points:[q],user:true}))
- else h.objects.push({type,points:type==='boundary'?[...points,points[0]]:points,user:true})
+ else {
+ if(type==='boundary'&&dist(points[0],points.at(-1)))points.push(points[0])
+ const {index,...item}=editor
+ h.objects.splice(index??h.objects.length,index==null?0:1,{...item,user:true,decorative:item.confidence!=='Ověřeno'})
+ }
  editor=null;mode='pan';render()
+}
+function mapAttrs(){
+ let v=editor
+ return btn('Přidat bod GPS','objectGPS()')+btn('Zadat souřadnice','objectCoords()')+btn('Vyčistit body','editor.points=[];render()')+
+ '<small>'+v.points.map(p=>gpsFormat(ll(p))).join(' · ')+'</small>'+
+ (['basket','tee'].includes(v.type)?'':row(...['width','height','rotation'].map((k,i)=>'<label>'+['Šířka m','Výška m','Směr °'][i]+'<input type=number step=any placeholder="Auto" value="'+esc(v[k])+'" onchange="editor.'+k+'=Math.max(0,Math.min('+(i===2?360:50)+',+this.value))"></label>'))+
+ sel(['Odhad','Dekorace','Pravděpodobné','Ověřeno'],v.confidence,'editor.confidence=this.value')+'<small>Neověřené doplňky jsou pouze vizuální.</small><label>Poznámka<input value="'+esc(v.note)+'" onchange="editor.note=this.value"></label><label>Foto<input type=file accept="image/*" onchange="objectPhoto(this.files[0])"></label>'+
+ (/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(v.photo)?'<img width="130" src="'+v.photo+'">'+btn('Odstranit foto','delete editor.photo;render()'):''))
+}
+function objectPoint(a){
+ if(['tee','basket'].includes(editor.type))editor.points=[]
+ editor.points.push(a)
+ render()
+}
+function objectCoords(){
+ let s=prompt('Šířka a délka ve stupních, např. 49.03318 17.69370')
+ if(!s)return
+ let a=xy(s.trim().split(/[ ,;]+/).map(Number).reverse())
+ if(dist(a,h.tee)<900)objectPoint(a)
+ else alert('Chybné souřadnice nebo mimo areál.')
+}
+async function objectGPS(){
+ if(demo)return alert('Vypni demo.')
+ let v=editor
+ try{let a=xy((await measure()).ll);if(editor===v&&dist(a,h.tee)<900)objectPoint(a);else alert('Mimo areál.')}catch(e){alert(e.message)}
+}
+async function objectPhoto(f){
+ if(!f)return
+ let v=editor
+ try{
+ let im=await createImageBitmap(f),canvas=document.createElement('canvas'),s=Math.min(1,480/Math.max(im.width,im.height))
+ canvas.width=im.width*s;canvas.height=im.height*s
+ canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height)
+ im.close();v.photo=canvas.toDataURL('image/jpeg',.74);render()
+ }catch{alert('Fotku se nepodařilo načíst.')}
+}
+async function loadHoles(f){
+ if(!f||S.round||S.pending)return alert('Import vyžaduje soubor a ukončené kolo.')
+ try{
+ if(f.size>15000000)throw Error()
+ let {holes}=JSON.parse(await f.text()),pt=a=>Array.isArray(a)&&a.length===2&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<1200)
+ if(!Array.isArray(holes)||holes.length!==6)throw Error()
+ for(let h of holes){
+ if(!pt(h.tee)||!pt(h.basket)||![h.length,h.par].every(Number.isFinite)||!Array.isArray(h.objects)||h.objects.length>500)throw Error()
+ for(let v of h.objects){
+ if(!['water','bush','bench','tree','sign','lamp','bin','obstacle','boundary','path'].includes(v.type)||!Array.isArray(v.points)||!v.points.length||v.points.length>500||!v.points.every(pt)||[v.width,v.height,v.rotation].some(x=>x!=null&&(!Number.isFinite(x)||x<0||x>360))||v.photo&&!/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(v.photo))throw Error()
+ if(v.user||!['tree','boundary','path'].includes(v.type))v.decorative=v.confidence!=='Ověřeno'
+ }
+ }
+ if(confirm('Nahradit šest jamek včetně úprav?')){S.c.holes=holes;editor=null;resetPos();render()}
+ }catch{alert('Neplatný export hřiště.')}
 }
 
 </script>
@@ -389,7 +444,7 @@ window.flight=(d,p,start,shots=[])=>{
  if(Number.isFinite(z))heights[i]-=z-ref-(end-ref)*dist(points[i],start)/len
  }
  if(heights[i]<=0){contact=i;break}
- if(objects.some(o=>o.type==='tree'&&o.points.some(pt=>dist(points[i],pt)<(o.radius||1)&&heights[i]<(o.height||8)))){
+ if(objects.some(o=>!o.decorative&&o.type==='tree'&&o.points.some(pt=>dist(points[i],pt)<(o.radius||1)&&heights[i]<(o.height||8)))){
  hit='strom';contact=i;break}
  }
  const first=points[contact],airDistance=dist(first,start),flightTime=duration*contact/50
@@ -404,7 +459,7 @@ window.flight=(d,p,start,shots=[])=>{
  const u=j/count,m=(2*u-u*u)*len*(roller?.54:.14)
  const direction=az+mirror*(roller?.55-.86*u:-.68)
  const b=[first[0]+m*Math.sin(direction),first[1]+m*Math.cos(direction)]
- if(objects.some(o=>o.type==='tree'&&o.points.some(pt=>dist(b,pt)<(o.radius||1)))){hit='strom';break}
+ if(objects.some(o=>!o.decorative&&o.type==='tree'&&o.points.some(pt=>dist(b,pt)<(o.radius||1)))){hit='strom';break}
  points.push(b);speeds.push(s*(1-u));heights.push(skip?.55*Math.abs(Math.sin(u*2*Math.PI))*(1-u):0);rpms.push(rpms[contact]*(1-u))
  }
  }
@@ -420,7 +475,7 @@ window.physicsControls=()=>'<label>Tvar letu'+sel(['Standard','Flex','Hyzer flip
  '<small>0 = automaticky. Síla mění rychlost i otáčky.</small>'+
  row(num('Nos °',p.nose??0,'p.nose=+this.value;render()',-15,20),num('Výhoz °',p.launch??9,'p.launch=+this.value;render()',-10,45),num('Výška cm',Math.round((p.height??1.3)*100),'p.height=this.value/100;render()',30,300))+
  '<small>Hmotnost a opotřebení upravíš v Discích. Parametrický odhad včetně volitelného odskoku nebo rollu.</small>':'')
-const hazard=(points,hole)=> (hole.objects||[]).some(o=>o.points.some((a,j)=>points.some(q=>near(q,a,o.points[j+1]||a)<3)))
+const hazard=(points,hole)=> (hole.objects||[]).some(o=>!o.decorative&&o.points.some((a,j)=>points.some(q=>near(q,a,o.points[j+1]||a)<3)))
 window.cloudFor=(d,p,start,shots=[])=>{
  let seed=81234
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)+1)/4294967297
@@ -879,12 +934,12 @@ function roundRecords(){
 </script>
 <script>
 const $=q=>document.querySelector(q),copy=structuredClone,esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),btn=(t,c,a=false)=>'<button class="'+(a?'on':'')+'" onclick="'+c+'">'+t+'</button>',row=(...a)=>'<div class=row>'+a.join('')+'</div>',box=t=>'<section>'+t+'</section>',more=(t,c)=>'<details><summary>'+t+'</summary>'+c+'</details>',opt=(v,t,x)=>'<option value="'+esc(v)+'" '+(v==x?'selected':'')+'>'+esc(t)+'</option>',sel=(a,x,c)=>'<select onchange="'+c+'">'+a.map((v,i)=>Array.isArray(v)?opt(...v,x):opt(v,v,x)).join('')+'</select>',num=(label,v,c,min=0,max=200,type='number')=>'<label>'+label+'<input type='+type+' step=any min='+min+' max='+max+' value="'+esc(v)+'" onchange="if(this.reportValidity()&&this.value.length){'+c+'}"></label>',dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),az=(a,b)=>(360+Math.atan2(b[0]-a[0],b[1]-a[1])*180/Math.PI)%360,move=(a,m,r)=>[a[0]+m*Math.sin(r*Math.PI/180),a[1]+m*Math.cos(r*Math.PI/180)],rnd=Math.round
-const init=()=>({version:3,c:copy(course),i:0,k:3,shots:[],rounds:[],p:{style:'RHBH',power:90,angle:0,wind:0,direction:0,slope:0,normal:60,max:80,bh:100,fh:85,level:'Začátečník',strategy:'Přesnost'},discs:[['Artis ELK Driver','#27cfbf',8,4,-2,2,'Driver'],['Artis ELK Midrange','#ff88be',5,3,0,2,'Midrange'],['Artis ELK Putter','#7eca55',2,3,0,2,'Putter'],['Discmania Essence','#56aaff',8,6,-2,1,'Fairway Driver'],['Discmania Origin','#ff5856',5,5,-1,1,'Midrange'],['Discmania Link','#fdfbf4',2,3,0,1,'Putter']].map(([name,color,speed,glide,turn,fade,type],id)=>({name,color,speed,glide,turn,fade,type,id:id+1}))})
+const init=()=>({version:4,c:copy(course),i:0,k:3,shots:[],rounds:[],p:{style:'RHBH',power:90,angle:0,wind:0,direction:0,slope:0,normal:60,max:80,bh:100,fh:85,level:'Začátečník',strategy:'Přesnost'},discs:[['Artis ELK Driver','#27cfbf',8,4,-2,2,'Driver'],['Artis ELK Midrange','#ff88be',5,3,0,2,'Midrange'],['Artis ELK Putter','#7eca55',2,3,0,2,'Putter'],['Discmania Essence','#56aaff',8,6,-2,1,'Fairway Driver'],['Discmania Origin','#ff5856',5,5,-1,1,'Midrange'],['Discmania Link','#fdfbf4',2,3,0,1,'Putter']].map(([name,color,speed,glide,turn,fade,type],id)=>({name,color,speed,glide,turn,fade,type,id:id+1}))})
 let db,S,d,p,h,start,pred,tab=0,mode='aim',overview=false,north=false,compare=[],demo=false,real,editor,filter='tree'
 const openDB=indexedDB.open('dg-'+location.pathname.replace(/index.html$/,''),1)
 openDB.onupgradeneeded=()=>openDB.result.createObjectStore('data')
 openDB.onerror=()=>alert('Úložiště není dostupné.')
-openDB.onsuccess=()=>{db=openDB.result;let q=db.transaction('data').objectStore('data').get('v1');q.onsuccess=()=>{if(q.result&&q.result.version<3){const backup=db.transaction('data','readwrite');backup.objectStore('data').put(q.result,'before3');backup.oncomplete=()=>{S=upgrade(q.result);render()};backup.onerror=()=>alert('Záloha se nezdařila. Data ponechána beze změny.')}else{S=q.result||init();render()}}}
+openDB.onsuccess=()=>{db=openDB.result;let q=db.transaction('data').objectStore('data').get('v1');q.onsuccess=()=>{if(q.result&&q.result.version<4){const backup=db.transaction('data','readwrite');backup.objectStore('data').put(q.result,'before4');backup.oncomplete=()=>{S=upgrade(q.result);render()};backup.onerror=()=>alert('Záloha se nezdařila. Data ponechána beze změny.')}else{S=q.result||init();render()}}}
 function save(){if(!demo){let tx=db.transaction('data','readwrite');tx.onerror=()=>alert('Uložení selhalo. Exportuj zálohu.');tx.objectStore('data').put(S,'v1')}}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{window.readyOffline=true})
 function choose(i){S.k=i;compare=compare.filter(j=>j!=i);render()}
@@ -892,12 +947,12 @@ function go(i){if(tab===0&&i!==0)stopTracking();tab=i;mode='aim';overview=i===1;
 function resetPos(){S.target=null;S.pos=null;S.gps=null;S.aim=null}
 function jump(i){if(S.pending||S.training){render();return}S.i=i;resetPos();go(0)}
 let checkedAt=0
-function render(){
+function render(){stop4();
 if(S.autoWind&&!demo&&!wxBusy&&Date.now()-checkedAt>900000){checkedAt=Date.now();if(Date.now()/1000-(S.weather?.time||0)>900)forecast()}
 
 p=S.p;if(p.style.length===3)p.style=p.style[0]+'H'+p.style.slice(1);d=S.discs[S.k];h=S.training||S.c.holes[S.i];start=S.pending?.a||S.pos||h.tee;p.bearing=S.aim??az(start,planHole().basket);if(!S.training&&!p.manualSlope&&ground(start)!=null&&ground(planHole().basket)!=null)p.slope=+(ground(planHole().basket)-ground(start)).toFixed(2);pred=flight(d,p,start,S.shots);save()
 prepare();document.body.className=S.light?'light':''
-$('header').innerHTML='<span><img src="data:image/png;base64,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"> Disc Caddie <sup>3.0</sup></span>'+btn('GPS','go(5)')+''+btn(demo?'DEMO · opustit':S.training?'Trénink · zpět':S.round?'Kolo · '+roundRows(S.round).reduce((a,r)=>a+r.total,0):'Uherský Brod ⌄',demo?'toggleDemo()':S.training?'train()':S.round?'go(0);document.querySelector("#score").scrollIntoView()'.replaceAll('"',"'"):'go(1)',demo)
+$('header').innerHTML='<span><img src="data:image/png;base64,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"> Disc Caddie <sup>4.0</sup></span>'+btn('GPS','go(5)')+''+btn(demo?'DEMO · opustit':S.training?'Trénink · zpět':S.round?'Kolo · '+roundRows(S.round).reduce((a,r)=>a+r.total,0):'Uherský Brod ⌄',demo?'toggleDemo()':S.training?'train()':S.round?'go(0);document.querySelector("#score").scrollIntoView()'.replaceAll('"',"'"):'go(1)',demo)
 $('nav').innerHTML=['Hra','Mapa','Disky','Trénink','Profil'].map((t,i)=>btn('<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="'+['M6 22V2l14 5-14 5M3 22h7','M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17','M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0','M4 20V9M12 20V3M20 20v-7','M2 7h6m4 0h10M2 17h12m4 0h4M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0'][i]+'"/></svg>'+t,'go('+[0,1,2,6,3][i]+')',tab===[0,1,2,6,3][i])).join('')
 let opened=[...document.querySelectorAll('details[open]')].map(e=>e.firstChild.textContent)
 $('main').innerHTML=[game,()=>mapPage()+mapLayers(),()=>lab()+bag()+coverage(),()=>row('<h2>Můj profil</h2>',btn('Nastavení','go(4)'))+career()+personal()+stats(S.shots,S.rounds,S.discs)+coach()+reports(),settings,diagnostics,drills][tab]()
@@ -907,12 +962,12 @@ let lines3=$('#lines3')
 if(lines3){let show=()=>{if(lines3.parentNode.open)lines3.innerHTML=recommend(S.discs,p,start,S.shots,planHole())};lines3.parentNode.ontoggle=show;show()}
 }
 function draw(){
-let canvas=$('#field');if(!canvas)return
+let canvas=$('#field');if(!canvas||mount4(canvas))return
 drawMap(canvas,{course:S.training?{holes:[h]}:S.c,hole:S.training?0:S.i,start,paths:tab?[]:paths,progress,target:S.target,track:S.track||[],marker:S.marker,shots:S.shots.filter(s=>s.hole===(S.training?0:S.i+1)&&dist(s.a,h.tee)<300).slice(-30),gps:S.gps?.point,accuracy:S.gps?.accuracy,overview,north,onPoint:point,mode:mode==='pan'?'pan':'aim',wind:p.wind?p.direction:null})
 }
 addEventListener('resize',draw)
 function point(a){if(mode==='target'){S.target=a;S.aim=az(start,a);mode='aim';render();return}
-if(mode==='origin'){S.pos=a;S.aim=null;S.gps=null;mode='aim';render();return}if(mode==='pan')return;if(mode==='edit'){if(!editor)return;if(['tee','basket'].includes(editor.type))editor.points=[a];else editor.points.push(a);draw();return}
+if(mode==='origin'){S.pos=a;S.aim=null;S.gps=null;mode='aim';render();return}if(mode==='pan')return;if(mode==='edit'){if(editor)objectPoint(a);return}
 if(mode==='pos'){if(S.batch)return;S.pos=a;S.gps=null;S.aim=null}
 else if(mode==='drop'){finish(a,null);return}
 else if(!S.pending)S.aim=az(start,a)
@@ -970,10 +1025,10 @@ function csv(){let keys='time hole distance bearing side error remaining delta v
 async function restore(f){
 if(!f)return
 let old=S
-try{let v=JSON.parse(await f.text());if(![1,2,3].includes(v.version)||!v.discs[v.k]||!v.c.holes[v.i]||!Array.isArray(v.shots)||!Array.isArray(v.rounds)||!v.p||v.discs.some(d=>!/^#[a-f0-9]{6}$/i.test(d.color)||d.photo&&!/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(d.photo)) )throw Error();JSON.stringify(v,(k,x)=>{if(typeof x==='string'&&/[<>"]/.test(x)&&!['name','note','type'].includes(k))throw Error();return x})
+try{let v=JSON.parse(await f.text());if(![1,2,3,4].includes(v.version)||!v.discs[v.k]||!v.c.holes[v.i]||!Array.isArray(v.shots)||!Array.isArray(v.rounds)||!v.p||v.discs.some(d=>!/^#[a-f0-9]{6}$/i.test(d.color)||d.photo&&!/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(d.photo)) )throw Error();JSON.stringify(v,(k,x)=>{if(typeof x==='string'&&/[<>"]/.test(x)&&!['name','note','type'].includes(k))throw Error();return x})
 if(confirm('Nahradit místní data zálohou?')){S=upgrade(v);compare=[];go(0)}}catch{S=old;go(0);alert('Neplatná záloha.')}}
 function settings(){
-return box('<b>Verze 3.0 · 1. 1. 2027</b>'+row(btn('GPS a kalibrace','go(5)'),btn('Aktualizovat aplikaci','updateApp()'))+btn('Záloha před přechodem na 3.0','prior()'))+'<h2>Profil hráče</h2>'+box(row(sel([['R','Pravák'],['L','Levák']],p.style[0],'p.style=this.value+String.fromCharCode(72)+p.style.slice(-2);render()'),sel(['Začátečník','Pokročilý','Expert'],p.level,'p.level=this.value;render()'))+row(...['normal','max','bh','fh'].map((k,i)=>num(['Běžně m','Max m','BH %','FH %'][i],p[k],"p.'".replace("'","")+k+"=+this.value;render()",1,350))))+box(row(btn(S.light?'Tmavý':'Světlý','S.light=!S.light;render()'),btn(demo?'Opustit demo':'Spustit demo','toggleDemo()'))+'<p>'+(window.readyOffline?'✓ Offline připraveno':'Offline cache zatím nepotvrzena')+'</p>')+box('<h3>Moje data</h3>'+row(btn('Záloha JSON',"download('caddie.json',JSON.stringify(S))"),btn('Hody CSV','csv()'))+'<label>Obnovit vlastní zálohu<input type=file accept=".json" onchange="restore(this.files[0])"></label><small>Záloha obsahuje GPS a fotografie. Uchovávej ji soukromě.</small>')+box('Disc Golf Tracker & Caddie · 3.0<p>Orientační plán podle tabule města a ortofota ČÚZK. Letová křivka je model, GPS zaznamená jen koncové body. Trénink a demo spustíš i bez kola.</p>')}
+return box('<b>Verze 4.0 · 1. 1. 2027</b>'+row(btn('GPS a kalibrace','go(5)'),btn('Aktualizovat aplikaci','updateApp()'))+btn('Záloha před přechodem na 4.0','prior()'))+'<h2>Profil hráče</h2>'+box(row(sel([['R','Pravák'],['L','Levák']],p.style[0],'p.style=this.value+String.fromCharCode(72)+p.style.slice(-2);render()'),sel(['Začátečník','Pokročilý','Expert'],p.level,'p.level=this.value;render()'))+row(...['normal','max','bh','fh'].map((k,i)=>num(['Běžně m','Max m','BH %','FH %'][i],p[k],"p.'".replace("'","")+k+"=+this.value;render()",1,350))))+box(row(btn(S.light?'Tmavý':'Světlý','S.light=!S.light;render()'),btn(demo?'Opustit demo':'Spustit demo','toggleDemo()'))+'<p>'+(window.readyOffline?'✓ Offline připraveno':'Offline cache zatím nepotvrzena')+'</p>')+box('<h3>Moje data</h3>'+row(btn('Záloha JSON',"download('caddie.json',JSON.stringify(S))"),btn('Hody CSV','csv()'))+'<label>Obnovit vlastní zálohu<input type=file accept=".json" onchange="restore(this.files[0])"></label><small>Záloha obsahuje GPS a fotografie. Uchovávej ji soukromě.</small>')+box('Disc Golf Tracker & Caddie · 4.0<p>Orientační plán podle tabule města a ortofota ČÚZK. Letová křivka je model, GPS zaznamená jen koncové body. Trénink a demo spustíš i bez kola.</p>')}
 
 function trainingPanel(){return S.round?'':box((S.training&&!S.batch?btn('Série disků · jeden odhod','series()',true):'')+btn(S.training?'Ukončit trénink':'Volný trénink','train()')+' '+btn(demo?'Zpět do hry':'Vyzkoušet demo','toggleDemo()')+(S.training?row(...['length','dir'].map((k,i)=>num(i?'Azimut cíle':'Cíl m',h[k]||0,'h.'+k+'=+this.value;h.basket=move(h.tee,h.length,h.dir||0);render()',0,360))):'') )}
 
@@ -991,7 +1046,7 @@ function upgrade(v){
  })
  v.c=c;v.version=2
  }
- if(v.training&&!v.training.began)v.training.began=Date.now();v.version=3;return v
+ if(v.training&&!v.training.began)v.training.began=Date.now();v.version=4;return v
 }
 async function updateApp(){
  try{const r=await navigator.serviceWorker.getRegistration()
@@ -1016,7 +1071,7 @@ function play(){
  if(!progress||progress>=1)progress=0
  playing=true;$('#play').textContent='Ⅱ Pauza';let last=performance.now()
  function tick(t){
- progress=Math.min(1,progress+(t-last)*rate/1000/f.duration);last=t
+ progress=Math.min(1,progress+Math.max(0,t-last)*rate/1000/f.duration);last=t
  let j=rnd(progress*(f.points.length-1)),dot=$('#profileDot'),m=dist(f.points[0],f.points[j])
  if(dot){dot.setAttribute('cx',295*m/f.distance);dot.setAttribute('cy',55-48*f.heights[j]/Math.max(...f.heights,1))}
  $('#telemetry').textContent=(progress===1?'Dopad':progress<.1?'Výhoz':progress<.45?'Turn':progress<.78?'Kluz':'Fade')+' · '+rnd(m)+' m · ↥ '+f.heights[j].toFixed(1)+' m · '+rnd(f.speeds[j]*3.6)+' km/h'
@@ -1037,6 +1092,7 @@ function game(){
  let q=S.pending,f=paths[0],pending=q?box('<b>'+esc(q.d.name)+' · čekám na dopad</b><button class=primary onclick="gps(1)">Zaznamenat dopad</button>'+row(btn('Na mapě',"mode='drop';if(S.layers)S.layers.view=0;render()",mode==='drop'),btn('Metry','manual()'),btn('Zrušit','if(confirm(\'Zahodit rozpracovaný hod?\')){S.pending=null;go(0)}'))):''
  let map=field().replace('class=frame','class="frame step'+(q?0:sheet)+'"').replace('<div class=tools>','<div class=glass><b>'+rnd(dist(start,h.basket))+' m</b> ke koši · '+(p.wind?'<span class=wind style="transform:rotate('+(p.direction-(north?0:az(start,h.basket)))+'deg)">↑</span> ':'')+p.wind+' m/s</div><div id=telemetry>'+(dual&&!q?'BH modrá · FH oranžová':'Dolet '+rnd(f.distance)+' m · zbude '+rnd(dist(f.points.at(-1),h.basket))+' m')+'</div><div class=tools>')
  if(q)return map+pending
+ if(S.layers?.view===6&&!S.training)return map+panel4()+box('Prohlídka bez měření. Pohyb neovlivní statistiky.')
  let both=dual?row(...paths.map((v,i)=>'<div style="border-top:3px solid '+v.color+'"><b>'+(i?'FH':'BH')+' '+(v.mirror===1?'↻':'↺')+' '+v.distance.toFixed(1)+' m</b><small>Max. bok '+Math.abs(v.maxSide).toFixed(1)+' m · fade '+(v.mirror===1?'vlevo':'vpravo')+'</small></div>'))+row(btn('Stejné podmínky','equal=true;render()',equal),btn('Můj profil','equal=false;render()',!equal))+'<small>Rozdíl '+Math.abs(paths[0].distance-paths[1].distance).toFixed(1)+' m'+(equal?' · bezvětří, rovina, stejné nastavení':'')+'</small>':''
  return map+'<section class=sheet><button id=grip onclick="changeSheet((sheet+1)%3)">'+['⌃  Síla a simulace','⌃  Pokročilé','⌄  Sbalit'][sheet]+'</button>'+row(art(d,'mini'),'<div style="flex:3">'+sel(S.discs.map((v,i)=>[i,v.name]),S.k,'choose(+this.value)')+'</div>',...['BH','FH'].map((v,i)=>btn(v+(p.style[0]==='R'!==!!i?' ↻':' ↺'),"dual=false;p.style=p.style.slice(0,2)+'"+v+"';render()",!dual&&p.style.endsWith(v))))+
  (sheet?'<label>Síla · <b id=power>'+p.power+' %</b><input type=range min=10 max=100 value='+p.power+' oninput="slide(this.value)" onchange="render()"></label>'+row(...[-15,0,15].map((x,i)=>btn(['Hyzer','Flat','Anhyzer'][i],'p.angle='+x+';render()',p.angle==x))):'')+
@@ -1044,7 +1100,7 @@ function game(){
  (S.batch?batchUI():'<button class=primary onclick="dual=false;gps(2)">'+(demo?'Zahájit virtuální hod':'Zahájit hod · GPS')+'</button>')+
  (sheet===2?physicsControls()+profile(f):'')+'</section>'+
  row(btn('Z bodu mapy','dual=false;begin(start,null)'),btn(mode==='pan'?'Mířit':'Posun',"mode=mode==='pan'?'aim':'pan';render()",mode==='pan'),btn('Na koš',"S.target=null;S.aim=null;mode='aim';render()"))+
- trainingExtras()+(S.training?'':mapLayers())+more('Navigace a hledání disku',navigationPanel())+weatherCard()+planner()+controls()+box(btn('Rozptyl · 200 hodů','dual=false;scatter=!scatter;render()',scatter)+((scatter&&!dual)?cloudReport(spread,planHole()):''))+more('Boční profil letu',('<p>První kontakt '+rnd(f.airDistance)+' m · konec '+rnd(f.distance)+' m'+(f.hit?' · možný strom':'')+'</p>')+profile(f).replace('profileDot',sheet===2?'extraDot':'profileDot'))+more('Caddie · 3 strategie','<div id=lines3></div>'+'<small>Překážky jsou orientační. Zkontroluj prostor.</small>')+score()+trainingPanel()+box(btn('GPS a kalibrace','go(5)'))
+ trainingExtras()+(S.training?'':panel4()+mapLayers())+more('Navigace a hledání disku',navigationPanel())+weatherCard()+planner()+controls()+box(btn('Rozptyl · 200 hodů','dual=false;scatter=!scatter;render()',scatter)+((scatter&&!dual)?cloudReport(spread,planHole()):''))+more('Boční profil letu',('<p>První kontakt '+rnd(f.airDistance)+' m · konec '+rnd(f.distance)+' m'+(f.hit?' · možný strom':'')+'</p>')+profile(f).replace('profileDot',sheet===2?'extraDot':'profileDot'))+more('Caddie · 3 strategie','<div id=lines3></div>'+'<small>Překážky jsou orientační. Zkontroluj prostor.</small>')+score()+trainingPanel()+box(btn('GPS a kalibrace','go(5)'))
 }
 function slide(v){p.power=+v;$('#power').textContent=v+' %';pred=flight(d,p,start,S.shots);prepare();$('#telemetry').textContent='Dolet '+rnd(paths[0].distance)+' m';draw()}
 async function series(){
@@ -1064,7 +1120,7 @@ function collect(i){S.pending=copy(S.batch.list[i]);go(0);gps(1)}
 function batchUI(){
  return '<p>1. Nastav každý hod a přidej ho do série. 2. U disku klepni na jeho obrázek.</p>'+btn('+ Přidat '+esc(d.name),'queueDisc()',true)+'<div class=bag>'+S.batch.list.map((v,i)=>'<button onclick="collect('+i+')">'+art(v.d,'mini')+esc(v.d.name)+' · '+v.p.style+' '+v.p.power+' %</button>').join('')+'</div>'+btn('Ukončit sérii','series()')
 }
-function prior(){let q=db.transaction('data').objectStore('data').get('before3');q.onsuccess=()=>q.result?download('pred-3.json',JSON.stringify(q.result)):alert('Na tomto zařízení nebyla starší verze.') }
+function prior(){let q=db.transaction('data').objectStore('data').get('before4');q.onsuccess=()=>q.result?download('pred-4.json',JSON.stringify(q.result)):alert('Na tomto zařízení nebyla starší verze.') }
 function coverage(){
  let max=Math.max(1,...S.discs.map(v=>flight(v,p,start,S.shots).distance))
  return box('<h3>Pokrytí sbírky · '+esc(p.style)+'</h3>'+S.discs.map(v=>{let f=flight(v,p,start,S.shots);return '<p>'+esc(v.name)+' · '+rnd(f.distance)+' m · '+(f.side<0?'←':'→')+Math.abs(f.side).toFixed(1)+' m</p><div style="background:'+v.color+';height:7px;border-radius:4px;width:'+100*f.distance/max+'%"></div>'}).join(''))
@@ -1076,17 +1132,18 @@ return '<h3>'+k+' · '+shots.length+' hodů</h3>'+S.discs.map(v=>'<small>'+esc(v
 }).join(''))
 }
 
+;
 let wxBusy=false,wxFail=false
 async function forecast(){
  if(demo||wxBusy)return
  checkedAt=Date.now();const owner=S, ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8500)
  wxBusy=true;wxFail=false
  try{
- let r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=49.033&longitude=17.694&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation&wind_speed_unit=ms&timeformat=unixtime',{signal:ctrl.signal,credentials:'omit'})
+ let r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=49.033&longitude=17.694&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,precipitation&wind_speed_unit=ms&timeformat=unixtime',{signal:ctrl.signal,credentials:'omit'})
  if(!r.ok)throw Error()
- let {temperature_2m:t,wind_speed_10m:s,wind_direction_10m:a,wind_gusts_10m:g,precipitation:rain,time}= (await r.json()).current
+ let {temperature_2m:t,wind_speed_10m:s,wind_direction_10m:a,wind_gusts_10m:g,cloud_cover:cloud,precipitation:rain,time}= (await r.json()).current
  if(![t,s,a,g,rain,time].every(Number.isFinite))throw Error()
- owner.weather={t,s,dir:(a+180)%360,g,rain,time}
+ owner.weather={t,s,dir:(a+180)%360,g,rain,time,cloud}
  if(owner.autoWind)Object.assign(owner.p,{direction:owner.weather.dir,wind:s})
  }catch{wxFail=true}finally{clearTimeout(timer);wxBusy=false;if(S===owner){save();if(!document.querySelector('dialog[open],main form')&&!playing&&tab===0)render()}}
 }
@@ -1148,5 +1205,692 @@ function lab(){
  return more('Laboratoř · porovnat všechny disky','<svg viewBox="0 0 300 230" width="100%"><path d="M150 0V220" stroke="currentColor" stroke-dasharray="4 5"/>'+lines.map(x=>'<polyline stroke="'+x.color+'" fill="none" stroke-width="2.5" points="'+x.points.map(([u,v])=>[150+scale*((u-start[0])*Math.cos(r)-(v-start[1])*Math.sin(r)),220-scale*((u-start[0])*Math.sin(r)+(v-start[1])*Math.cos(r))].join(',')).join(' ')+'"/>').join('')+'</svg>'+lines.map((f,i)=>'<p><b style="color:'+f.color+'">●</b> '+esc(S.discs[i].name)+' · '+rnd(f.distance)+' m · ±'+rnd(f.uncertainty)+' m · zbude '+rnd(dist(f.points.at(-1),planHole().basket))+' m</p>').join('')+'<small>'+esc(p.style)+' · '+p.power+' % · '+p.angle+'° · stejné podmínky, modelové odhady</small>')
 }
 setInterval(()=>{if(!document.hidden&&S?.autoWind&&!demo&&!wxBusy&&Date.now()-checkedAt>900000)forecast()},60000)
+
+;
+window.land4=({T,scene,c,quality:q,season,rand,height,updates,sun})=>{
+ const add=(g,m)=>{const a=new T.Mesh(g,m);scene.add(a);a.receiveShadow=true;return a}
+ const clamp=v=>Math.min(1,Math.max(0,v)),mix=(a,b,t)=>a+(b-a)*t
+ const hills=(x,y)=>11*Math.sin(x*.021+y*.009)+17*Math.cos(y*.014-x*.003)+6*Math.sin(x*.049+y*.021)
+ // Low-frequency variation breaks up the repeating blade/stone texture.
+ const width=[256,512,512][q],tile=document.createElement('canvas')
+ tile.width=tile.height=width
+ const ctx=tile.getContext('2d'),im=ctx.createImageData(width,width)
+ for(let i=0;i<im.data.length;i+=4){
+  const n=rand()*39+rand()*22
+  im.data.set([146+n,154+n,141+n,255],i)
+ }
+ ctx.putImageData(im,0,0)
+ for(let i=0;i<width*width*.34;i++){
+  const x=rand()*width,y=rand()*width
+  ctx.strokeStyle=rand()<.48?'#42413741':'#fffee653'
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rand()*5-2,y-rand()*5);ctx.stroke()
+ }
+ const tex=new T.CanvasTexture(tile);tex.wrapS=tex.wrapT=T.RepeatWrapping
+ tex.anisotropy=[1,4,8][q];tex.colorSpace=T.SRGBColorSpace
+ // Local path & bank masks also keep boundaries crisp at grazing angles.
+ const N=q===0?1024:2048,C=document.createElement('canvas')
+ C.width=C.height=N
+ const a=C.getContext('2d');a.fillStyle='black';a.fillRect(0,0,N,N)
+ a.scale(N/512,-N/512);a.translate(204,-256);a.lineCap=a.lineJoin='round'
+ const path=(p,col,w)=>{
+  a.strokeStyle=col;a.lineWidth=w;a.beginPath()
+  p.forEach(([x,y])=>a.lineTo(x,y));a.stroke()
+ }
+ const ponds=[],objects=[...(c.lands||[]),...c.holes.flatMap(h=>h.objects||[])]
+ function water(p,stream=false){
+  if(p.length<3)return
+  const xs=p.map(b=>b[0]),ys=p.map(b=>b[1])
+  const levels=p.map(([x,y])=>height(x,y)).sort((a,b)=>a-b)
+  ponds.push({p,level:levels[levels.length>>2]-.08,stream,x0:Math.min(...xs)-5,x1:Math.max(...xs)+5,y0:Math.min(...ys)-5,y1:Math.max(...ys)+5})
+  const poly=[...p,p[0]]
+  path(poly,'#002a00',6);path(poly,'#007100',3.3);path(poly,'#00bd00',1.8)
+ }
+ for(let {type,points:p} of objects){
+  if(type==='water')water(p)
+  if(type==='pool')for(let [x,y] of p)water(Array.from({length:26},(_,j)=>[x+9*Math.cos(j*Math.PI/13),y+6.3*Math.sin(j*Math.PI/13)]))
+  if(type==='stream'&&p.length>1){
+   const bank=d=>p.map(([x,y],j)=>{
+    let [u,v]=p[Math.max(0,j-1)],[r,s]=p[Math.min(p.length-1,j+1)],k=d/Math.hypot(r-u,s-v)
+    return [x+k*(s-v),y-k*(r-u)]
+   })
+   water([...bank(2),...bank(-2).reverse()],true)
+  }
+ }
+ for(let {type,points:p} of objects)if(type==='path'){
+  path(p,'#300000',3.8);path(p,'#960000',3.05);path(p,'#d70000',2.55);path(p,'#ff0000',2)
+  for(let i=1;i<p.length;i++){
+   let [x,y]=p[i-1],[u,v]=p[i]
+   for(let j=0;j<Math.hypot(x-u,y-v)*22;j++){
+    let t=rand();a.fillStyle=rand()<.5?'#bf0000aa':'#70000088';a.fillRect(mix(x,u,t)+rand()*3-1.5,mix(y,v,t)+rand()*3-1.5,.23,.19)
+   }
+  }
+ }
+ a.globalCompositeOperation='lighter'
+ for(let o of objects)if(o.type==='tree'||o.type==='bush')for(let [x,y] of o.points){
+ let r=(o.width||6)*.68
+ let g=a.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#0000bc');g.addColorStop(.4,'#00005c');g.addColorStop(1,'#000000')
+ a.fillStyle=g;a.fillRect(x-r,y-r,2*r,2*r)
+ }
+ const mask=new T.CanvasTexture(C);mask.anisotropy=4
+ const axis=(l,r,n)=>{
+  let p=Array.from({length:n+1},(_,i)=>mix(l,r,i/n))
+  for(let i=1;i<=27;i++){p.unshift(l-2*i-i*i*1.35);p.push(r+2*i+i*i*1.35)}
+  return p
+ }
+ const xs=axis(-176,265,[205,310,445][q]),ys=axis(-142,182,[154,224,324][q])
+ const geo=new T.PlaneGeometry(1,1,xs.length-1,ys.length-1)
+ const {position,uv}=geo.attributes,colors=[]
+ const grass=new T.Color([0xa3c260,0xacc561,0xcab16a,0xe7edf1][season])
+ function shore(x,y,o){
+  const p=o.p;let inside=false,ds=1e6
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+   const [u,v]=p[j],[r,s]=p[i],dx=r-u,dy=s-v
+   if((v>y)!==(s>y)&&x<u+dx*(y-v)/dy)inside=!inside
+   let t=clamp(((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy||1))
+   ds=Math.min(ds,(x-u-t*dx)**2+(y-v-t*dy)**2)
+  }
+  return (inside?-1:1)*Math.sqrt(ds)
+ }
+ function elev(x,y){
+  let u=Math.max(-175,Math.min(x,265)),v=Math.max(-141,Math.min(y,154))
+  let t=clamp(Math.hypot(x-u,y-v)/160)
+  let m=mix(height(u,v),26+hills(x,y),t*t*(3-2*t))
+  for(let o of ponds)if(x>o.x0&&x<o.x1&&y>o.y0&&y<o.y1){
+   let d=shore(x,y,o)
+   if(d<5)m=mix((o.stream?height(x,y):o.level)+Math.max(-1,Math.min(.6,d*.38)),m,clamp((d-1)/4))
+  }
+  return m
+ }
+ for(let j=0;j<position.count;j++){
+  const x=xs[j%xs.length],y=ys[ys.length-1-Math.floor(j/xs.length)]
+  const z=elev(x,y)
+  position.setXYZ(j,x,z,-y);uv.setXY(j,x/8,y/8)
+  const tone=.95+.08*Math.sin(x*.22+Math.sin(y*.4))+.09*Math.sin(x*.04+y*.095)+rand()*.07
+  colors.push(grass.r*tone,grass.g*tone,grass.b*tone*.9)
+ }
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals()
+ const lawn=new T.MeshStandardMaterial({map:tex,vertexColors:true,roughness:.98})
+ lawn.onBeforeCompile=shader=>{
+  shader.uniforms.surfaceMask={value:mask}
+  shader.vertexShader='varying vec2 worldXY;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nworldXY=vec2(position.x,-position.z);')
+  shader.fragmentShader='varying vec2 worldXY;uniform sampler2D surfaceMask;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+   vec3 bands=texture2D(surfaceMask,(worldXY+vec2(204.,256.))/512.).rgb;
+   vec3 tint=mix(vColor.rgb,vec3(.61,.46,.24),bands.g);
+   tint=mix(tint,vec3(1.,.823,.578),bands.r);
+   diffuseColor.rgb*=tint*(1.-.72*bands.b);
+  `)
+ }
+ add(geo,lawn)
+ const wave=new T.ShaderMaterial({
+  uniforms:{haze:{value:scene.fog.color},time:{value:0},gust:{value:0},lightVec:{value:sun.position.clone().normalize()}},
+  side:T.DoubleSide,
+  vertexShader:`varying vec3 wp;
+   void main(){wp=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec3 wp;uniform float time,gust;uniform vec3 lightVec,haze;
+  void main(){
+   vec2 p=wp.xz;
+   float t=time*(.73+.085*gust);
+   float rip=sin(dot(p,vec2(1.7,3.8))+t+sin(2.2*p.x-.84*t))+.48*cos(8.*p.y+3.*p.x-t);
+   float d=cos(3.*p.x-1.3*t)+sin(p.y*8.+p.x*2.7+t*.7);
+   vec3 n=normalize(vec3(.036*rip,1.,.035*d));
+   vec3 v=normalize(cameraPosition-wp);
+   vec3 r=reflect(-v,n);
+   float fres=pow(1.-clamp(dot(n,v),0.,1.),3.);
+   vec3 sky=mix(vec3(.077,.16,.13),vec3(.45,.71,.89),smoothstep(.0,.45,r.y));
+   float sparkle=pow(max(0.,dot(r,lightVec)),120.);
+   gl_FragColor=vec4(mix(vec3(.019,.12,.117),sky,.35+.6*fres)+.013*rip+sparkle*vec3(1.7,1.49,1.18),1.);
+   float mirror=1.-smoothstep(.04,.22,r.y+.034*sin(17.*r.x+3.*r.z)+.018*cos(38.*r.z));
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.058,.136,.075),mirror*.52);
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,haze,smoothstep(46.,230.,distance(cameraPosition,wp))*.93);
+   #include <tonemapping_fragment>
+   #include <colorspace_fragment>
+  }`
+ })
+ updates.push((time,wind)=>{wave.uniforms.time.value=time;wave.uniforms.gust.value=Number(wind)||0;wave.uniforms.lightVec.value.copy(sun.position).normalize()})
+ const reeds=[],hues=[]
+ for(let o of ponds){
+  const p=o.p,points=p.map(([x,y])=>new T.Vector2(x,y))
+  let tri=o.stream?[]:T.ShapeUtils.triangulateShape(points,[])
+  if(o.stream)for(let i=1;i<p.length/2;i++)tri.push([i-1,i,p.length-i],[i,p.length-i,p.length-i-1])
+  const waterGeo=new T.BufferGeometry()
+  waterGeo.setAttribute('position',new T.Float32BufferAttribute(p.flatMap(([x,y])=>[x,o.stream?height(x,y):o.level,-y]),3))
+  waterGeo.setIndex(tri.flat());add(waterGeo,wave)
+  p.forEach(([x,y],j)=>{
+   let [u,v]=p[(j+1)%p.length]
+   for(let k=0;k<Math.hypot(x-u,y-v)*.45;k++){
+    let t=rand(),cx=mix(x,u,t),cy=mix(y,v,t)
+    if(rand()>.59)continue
+    for(let i=0;i<10+8*q;i++){
+     let a=cx+rand()*2.2-1.1,b=cy+rand()*2.2-1.1,g=elev(a,b)-.05,w=.038+rand()*.05
+     reeds.push(a-w,g,-b-w,a+w,g,-b+w,a+.4*rand()-.13,g+.52+rand()*.92,-b+.2*rand())
+     let dry=season>=2||rand()<.23
+     hues.push(.12,.12,.025,.17,.13,.037,...(dry?[.78,.57,.23]:[.5,.58,.082]))
+    }
+   }
+  })
+ }
+ const r=new T.BufferGeometry()
+ r.setAttribute('position',new T.Float32BufferAttribute(reeds,3));r.setAttribute('color',new T.Float32BufferAttribute(hues,3));r.computeVertexNormals()
+ add(r,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+ lawn.addEventListener('dispose',()=>mask.dispose())
+}
+
+;
+// Stromy u řeky a jihozápadní remíz vycházejí z obrysů ortofota.
+// Okrajové porosty jsou scénická kulisa, ne evidované překážky.
+window.flora4=({T,scene,c,quality:q,season,rand:r,height,updates})=>{
+ const V=T.Vector3,up=new V(0,1,0),tau=Math.PI*2,C=n=>new T.Color(n),pick=a=>a[Math.floor(r()*a.length)]
+ const woods=[[0x669748,0x93af4b,0x477938,0x99b753],[0x548139,0x789641,0x375d32,0x5c7738],[0xb96b29,0x967a2f,0xcd9533,0x945132],[0x857663,0x6a6257,0x64705c,0x99978a]][season]
+ const objects=c.holes.flatMap(h=>h.objects||[]), lands=c.lands||[]
+ const inside=(x,y,p)=>{let b=false;for(let i=0,j=p.length-1;i<p.length;j=i++){
+ const [u,v]=p[i],[a,d]=p[j];if((v>y)!=(d>y)&&x<(a-u)*(y-v)/(d-v)+u)b=!b}return b}
+ const blocked=[...objects,...lands].filter(o=>['path','water','stream','pool'].includes(o.type))
+ function wet(x,y){return blocked.some(({type,points:P})=>{
+ if(type==='water')return inside(x,y,P)
+ if(type==='pool')return P.some(([a,b])=>Math.hypot((a-x)/9,(b-y)/6.3)<1)
+ return P.some(([a,b],i)=>{if(!i)return false
+ const u=P[i-1][0]-a,v=P[i-1][1]-b,t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v||1)))
+ return (a+t*u-x)**2+(b+t*v-y)**2<3.3})
+ })}
+ const clock={value:0},gust={value:0}
+ function batch(geometry,n,moving=false,params={}){
+ const mat=new T.MeshLambertMaterial(params)
+ if(moving)mat.onBeforeCompile=s=>{
+ s.uniforms.floraTime=clock;s.uniforms.floraWind=gust
+ s.vertexShader='uniform float floraTime,floraWind;\n'+s.vertexShader.replace('#include <project_vertex>',`
+ #ifdef USE_INSTANCING
+ float phase = floraTime * 2.1 + dot(instanceMatrix[3].xz, vec2(.37,.13));
+ float bend = sin(phase) + .36*sin(phase*2.7 + position.y);
+ transformed.x += floraWind * bend * .072 * max(0.,position.y + .5);
+ #endif
+ #include <project_vertex>`)}
+ mat.customProgramCacheKey=()=>moving?'floraWind4':'floraStatic4'
+ const mesh=new T.InstancedMesh(geometry,mat,n)
+ mesh.castShadow=q>0;mesh.receiveShadow=true;mesh.count=0;mesh.frustumCulled=false;scene.add(mesh)
+ return mesh
+ }
+ const cylinder=new T.CylinderGeometry(.42,1,1,6,1,true)
+ const trunks=batch(cylinder,3200),branches=batch(cylinder,6800)
+ const crownShape=new T.IcosahedronGeometry(1,q?1:0),P=crownShape.attributes.position
+ for(let i=0;i<P.count;i++){
+ const a=new V().fromBufferAttribute(P,i)
+ a.multiplyScalar(.94+.14*Math.sin(a.x*6+a.y*2)*Math.cos(a.z*11))
+ P.setXYZ(i,a.x,a.y,a.z)}
+ crownShape.computeVertexNormals()
+ const foliage=document.createElement('canvas');foliage.width=foliage.height=128
+ const fc=foliage.getContext('2d');fc.fillStyle='#777';fc.fillRect(0,0,128,128)
+ for(let i=0;i<3200;i++){let v=100+r()*155;fc.fillStyle='rgb('+v+','+v+','+v*.93+')';fc.beginPath();fc.ellipse(r()*128,r()*128,2+r()*4,1+r()*3,r()*tau,0,tau);fc.fill()}
+ const ft=new T.CanvasTexture(foliage);ft.wrapS=ft.wrapT=T.RepeatWrapping;ft.repeat.set(3,2)
+ const crowns=batch(crownShape,4300,true,{map:ft}),distant=batch(new T.IcosahedronGeometry(1),4500)
+ distant.castShadow=false
+ const paper=document.createElement('canvas');paper.width=paper.height=128
+ const ctx=paper.getContext('2d')
+ for(let j=0;j<10;j++){
+ const x=r()*106+11,y=r()*75+10
+ ctx.strokeStyle='#716c54';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(64,126);ctx.quadraticCurveTo(64,76,x,y);ctx.stroke()
+ if(season!==3)for(let k=0;k<16;k++){
+ const l=115+Math.floor(r()*140);ctx.fillStyle='rgb('+l+','+l+','+Math.floor(l*.88)+')'
+ ctx.beginPath();ctx.ellipse(x+r()*42-21,y+r()*48-19,4+r()*5,2+r()*2,r()*tau,0,tau);ctx.fill()
+ }}
+ const texture=new T.CanvasTexture(paper);texture.colorSpace=T.SRGBColorSpace
+ const leaves=batch(new T.PlaneGeometry(),[900,3600,6500][q],true,{map:texture,alphaTest:.39,side:T.DoubleSide})
+ leaves.castShadow=false;leaves.material.addEventListener("dispose",()=>texture.dispose())
+ const tmp=new T.Object3D()
+ function put(m,p,x,y,z,color,dir){
+ if(m.count>=m.instanceMatrix.count)return
+ tmp.position.copy(p);tmp.scale.set(x,y,z)
+ if(dir)tmp.quaternion.setFromUnitVectors(up,dir)
+ else tmp.rotation.set(r()-.5,r()*tau,r()-.5)
+ tmp.updateMatrix();m.setMatrixAt(m.count,tmp.matrix);m.setColorAt(m.count++,color)
+ }
+ function wood(m,a,b,w,col){const axis=b.clone().sub(a);put(m,a.clone().lerp(b,.5),w,axis.length(),w,col,axis.normalize())}
+ const local=[]
+ function tree(x,y,H,W,far=false){
+ const variant=Math.floor(r()*18),pattern=variant%6,ever=pattern===0,stem=.16+.045*pattern
+ const trunk=C(pick([0x655243,0x483e30,0x817062,0x554634])),green=ever?C(0x305744):C(pick(woods))
+ const foot=new V(x,height(x,y)-.25,-y),at=(f,a,k)=>foot.clone().add(new V(Math.sin(a)*k*W,f*H,Math.cos(a)*k*W))
+ const lean=r()*tau,top=at(.92,lean,.09)
+ if(far){
+ for(let i=0;i<3;i++)put(distant,at(.52+i*.13,i*2,.15),W*.42,H*.35,W*.42,green.clone().multiplyScalar(.68+i*.14))
+ return}
+ wood(trunks,foot,top,H*.022,trunk)
+ const tips=[]
+ for(let i=0;i<6;i++){
+ const angle=i*2.4+lean,t=i/6,level=stem+t*(.78-stem),width=(.22+r()*.13)*(ever?1.05-t:.92-.3*t)
+ const start=foot.clone().lerp(top,level),tip=at(level+.16+r()*.095,angle,width)
+ wood(trunks,start,tip,H*(.011-.006*t),trunk)
+ const tint=green.clone().multiplyScalar(.62+.42*t+r()*.21)
+ const radius=W*(.21+.06*r())*(ever?1-.58*t:1)
+ if(season!==3||ever)put(crowns,tip,radius,H*(.145+.035*r()),radius,tint)
+ tips.push({tip,start,tint,radius})
+ }
+ local.push({foot,H,trunk,tips,variant,ever})
+ }
+ for(const o of objects)if(o.type==='tree'||o.type==='bush')for(const [x,y] of o.points){
+ const H=+o.height||(o.type==='tree'?6+r()*5:1.6)
+ tree(x,y,H,+o.width||H*(o.type==='tree'?.45+r()*.38:1.3))}
+ const seedTree=(x,y,h,w)=>{if(!wet(x,y)&&!local.some(t=>(t.foot.x-x)**2+(t.foot.z+y)**2<10))tree(x,y,h,w)}
+ for(const o of lands){
+ if(o.type==='forest')for(let x=-201;x<19;x+=6.4)for(let y=-55;y<50;y+=6.3){
+ const a=x+r()*5,b=y+r()*5
+ if(inside(a,b,o.points))seedTree(a,b,8+r()*10,7+r()*6)}
+ if(o.type==='stream')o.points.slice(1).forEach(([x,y],i)=>{
+ const [a,b]=o.points[i],d=Math.hypot(x-a,y-b)
+ for(let t=0;t<1;t+=5/d){
+ const k=(r()>.5?1:-1)*(3+r()*7)/d
+ seedTree(a+t*(x-a)+(y-b)*k,b+t*(y-b)-(x-a)*k,3+r()*9,4+r()*6)}})}
+ for(let i=0;i<8;i++)seedTree((132+i*10-360)*.4995,(316-86-i*10)*.4995,5,3.8)
+ // Dvě nesouvislé řady na horizontu
+ for(let j=0;j<2;j++)for(let i=0;i<390;i++){
+ const a=i/390*tau,d=1+r()*.09+j*.12
+ if(Math.sin(a*7)>.9&&j===0)continue
+ tree(45+Math.cos(a)*248*d,25+Math.sin(a)*184*d,10+7*j+5*Math.sin(6*a)+10*r(),12+r()*9,true)}
+ const blade=new T.BufferGeometry(),verts=[]
+ for(let i=0;i<9;i++){
+ const a=i*2.4,x=Math.cos(a),z=Math.sin(a)
+ verts.push(x*.33-z*.05,0,z*.33+x*.05,x*.33+z*.05,0,z*.33-x*.05,x*(.5+r()*.7),.38+r()*.66,z*.76)}
+ blade.setAttribute('position',new T.Float32BufferAttribute(verts,3));blade.computeVertexNormals()
+ const grass=batch(blade,[650,1750,3400][q],true,{side:T.DoubleSide})
+ grass.castShadow=false
+ const tones=[0x92ac54,0x899045,0x998549,0x958562].map(C)
+ let last=new V(Infinity,Infinity,Infinity),lastTime=-1
+ const original=r
+ updates.push((time,wind,camera)=>{
+ clock.value=time;gust.value=Math.min(1.7,.24+(Number(wind)||0)*.14)
+ const pos=camera?.position
+ if(!pos||last.distanceToSquared(pos)<6||time-lastTime<.18)return
+ last.copy(pos);lastTime=time
+ branches.count=leaves.count=grass.count=0
+ let seed=1;r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ for(const t of local.slice().sort((a,b)=>a.foot.distanceToSquared(pos)-b.foot.distanceToSquared(pos))){
+ const dist=t.foot.distanceTo(pos)
+ if(dist>[44,70,100][q]&&season!==3)break
+ seed=(t.foot.x*98765+t.foot.z*30219)|0
+ for(const {tip,start,tint,radius} of t.tips){
+ for(let j=0;j<4;j++){
+ const a=j*2.4+t.variant
+ const end=tip.clone().add(new V(Math.sin(a)*radius,radius*(r()-.16),Math.cos(a)*radius))
+ wood(branches,tip.clone().lerp(start,.25),end,.0045*t.H,t.trunk)
+ if(dist<[26,49,70][q]&&!(season===3&&t.ever)){
+ const size=radius*(1.3+r()*.6)
+ put(leaves,end,size,size,1,season===3?C(0xe9d9c9):tint.clone().multiplyScalar(1.4+r()*.45))
+ }
+ }
+ }
+ }
+ // Stabilní travnaté ostrůvky v dlaždicích po 2 metrech
+ if(pos.y-height(pos.x,-pos.z)<22){
+ const cells=[]
+ for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++)if(i*i+j*j<=36)cells.push([i,j])
+ cells.sort(([i,j],[k,l])=>i*i+j*j-k*k-l*l)
+ for(const [i,j] of cells){
+ const x=Math.floor(pos.x/2)+i,y=Math.floor(-pos.z/2)+j
+ seed=Math.imul(x,73856093)^Math.imul(y,19349663)
+ for(let k=0;k<[7,20,36][q];k++){
+ const a=2*(x+r()),b=2*(y+r());if(wet(a,b))continue
+ const H=.065+r()**3*.15
+ put(grass,new V(a,height(a,b)-.016,-b),.14,H,.14,tones[season].clone().multiplyScalar(.69+r()*.65),up)
+ }
+ }
+ }
+ r=original
+ for(const m of [grass,leaves,branches]){
+ m.instanceMatrix.needsUpdate=true
+ if(m.instanceColor)m.instanceColor.needsUpdate=true
+ }
+ })
+}
+
+;
+// Jednotky v metrech. Konstrukce jsou modelové, pozice mobiliáře určuje editor.
+window.props4=({T,scene,c,quality:q,height,updates,labels})=>{
+ const pi=Math.PI,tau=2*pi,V=T.Vector3,up=new V(0,1,0),batches=new Map()
+ const shape={
+  box:new T.BoxGeometry(),
+  pipe:new T.CylinderGeometry(1,1,1,6),
+  drum:new T.CylinderGeometry(1,1,1,16+q*8),
+  ring:new T.TorusGeometry(1,.024,5,24+q*8).rotateX(pi/2),
+  link:new T.TorusGeometry(1,.23,4,8)
+ }
+ const steel=0x9ca9ad,iron=0x424e52,wood=0xb97542,yellow=0xffbc17,green=0x28604e
+ const tmp=new T.Object3D()
+ let frame=new T.Matrix4(),parent=scene
+ function base([x,y],yaw=0){
+  frame.makeRotationY(yaw).setPosition(x,height(x,y),-y)
+ }
+ function put(kind,color,x,y,z,w,h,d,rot=0){
+  const key=kind+(parent===scene?'':'Label')
+  if(!batches.has(key))batches.set(key,{kind,parent,items:[]})
+  tmp.position.set(x,y,z)
+  tmp.scale.set(w,h,d)
+  if(typeof rot==='number')tmp.rotation.set(0,rot,0)
+  else tmp.quaternion.copy(rot)
+  tmp.updateMatrix()
+  batches.get(key).items.push([new T.Matrix4().multiplyMatrices(frame,tmp.matrix),color])
+ }
+ const box=(...a)=>put('box',...a)
+ const cyl=(color,x,y,z,r,h)=>put('drum',color,x,y,z,r,h,r)
+ const hoop=(y,r,color=steel)=>put('ring',color,0,y,0,r,.32,r)
+ const radial=(t,y,r)=>new V(Math.cos(t)*r,y,Math.sin(t)*r)
+ function wire(a,b,r=.005,col=steel,chain=false){
+  const mid=a.clone().lerp(b,.5),len=a.distanceTo(b),axis=b.clone().sub(a).normalize()
+  const rot=new T.Quaternion().setFromUnitVectors(up,axis)
+  put('pipe',col,mid.x,mid.y,mid.z,r,len,r,rot)
+  if(chain&&q===2){
+   const count=Math.ceil(len/.036)
+   for(let j=0;j<count;j++){
+    const p=a.clone().lerp(b,(j+.5)/count)
+    put('link',steel,p.x,p.y,p.z,.009,.021,.014,rot.clone().multiply(new T.Quaternion().setFromAxisAngle(up,j%2*pi/2)))
+   }
+  }
+ }
+ function print(i,h,disc){
+  const canvas=document.createElement('canvas')
+  canvas.width=384;canvas.height=disc?384:512
+  const g=canvas.getContext('2d')
+  g.fillStyle=disc?'#ffbf17':'#133f35'
+  g.fillRect(0,0,384,512)
+  const text=(s,y,size,color)=>{g.fillStyle=color;g.textAlign='center';g.font='bold '+size+'px sans-serif';g.fillText(s,192,y,364)}
+  if(disc)text(i+1,289,293,'#222c27')
+  else {
+   text('JAMKA  '+(i+1),65,47,'#ffcb33')
+   text('PAR '+h.par+'    /    '+Math.round(h.length)+' m',111,31,'white')
+   g.fillStyle='#45765b';g.fillRect(20,141,344,305)
+   const [x,y]=h.tee,dx=h.basket[0]-x,dy=h.basket[1]-y,d=Math.hypot(dx,dy)||1
+   g.save();g.beginPath();g.rect(20,141,344,305);g.clip()
+   for(const a of c.holes)for(const obj of a.objects||[]){
+    if(obj.type!=='tree')continue
+    for(const [u,v] of obj.points){
+     g.beginPath();g.arc(192+((u-x)*dy-(v-y)*dx)*220/d/d,402-((u-x)*dx+(v-y)*dy)*220/d/d,10,0,tau)
+     g.fillStyle='#244e39';g.fill()
+    }
+   }
+   g.restore();g.strokeStyle='white';g.lineWidth=5;g.setLineDash([10,8]);g.beginPath();g.moveTo(192,402);g.lineTo(192,182);g.stroke()
+   g.fillStyle='white';g.fillRect(171,398,42,20)
+   g.fillStyle='#ffd44a';g.beginPath();g.arc(192,182,17,0,tau);g.fill()
+   text('ORIENTAČNÍ NÁKRES',488,24,'white')
+  }
+  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+  const face=new T.Mesh(disc?new T.CircleGeometry(.107,24):new T.PlaneGeometry(.45,.6),new T.MeshBasicMaterial({map}))
+  face.applyMatrix4(frame.clone().multiply(new T.Matrix4().makeTranslation(...(disc?[0,1.63,.023]:[-1.42,1.26,.025]))))
+  labels.add(face)
+ }
+ c.holes.forEach((h,i)=>{
+  const [x,y]=h.tee,dx=h.basket[0]-x,dy=h.basket[1]-y,yaw=-Math.atan2(dx,dy)
+  base(h.basket,yaw)
+  cyl(iron,0,.03,0,.09,.13);cyl(steel,0,.73,0,.032,1.48)
+  cyl(yellow,0,1.413,0,.29,.118)
+  hoop(1.48,.29,iron);hoop(1.35,.29)
+  hoop(.82,.336);hoop(.794,.332);hoop(.615,.288);hoop(.866,.06)
+  for(let j=0;j<20;j++){
+   let t=j*tau/20
+   wire(radial(t,.615,.029),radial(t,.615,.288))
+   wire(radial(t,.615,.288),radial(t,.82,.336))
+   wire(radial(t,1.35,j%2?.151:.266),radial(t,.866,.06),q===2?.003:.008,steel,true)
+  }
+  parent=labels
+  cyl(steel,0,1.545,0,.014,.19)
+  box(yellow,0,1.63,0,.15,.15,.035)
+  print(i,h,true)
+  base(h.tee,yaw)
+  cyl(iron,-1.42,.71,0,.034,1.63)
+  box(iron,-1.42,1.26,0,.48,.63,.045)
+  print(i,h,false)
+  parent=scene
+  const slope=Math.atan((height(x+Math.sin(yaw)*2.8,y-Math.cos(yaw)*2.8)-height(x,y))/2.8)
+  frame.multiply(new T.Matrix4().makeRotationX(-slope))
+  box(iron,0,-.027,1.4,1.58,.1,2.88)
+  box(green,0,.026,1.4,1.52,.024,2.8)
+  box(0xe2e6cf,0,.04,.055,1.51,.005,.083)
+  for(let s of [-1,1])box(yellow,s*.108,.04,2.38,.05,.01,.32,-s*.79)
+  for(const item of h.objects||[]){
+   let {type,points,width:w,height:H,rotation=0}=item
+   if(!['bench','bin','lamp','sign','obstacle'].includes(type))continue
+   for(const point of points){
+    base(point,-rotation*pi/180)
+    if(type==='bench'){
+     w||=1.7;H||=.87
+     for(let s of [-1,1]){
+      box(iron,s*w*.39,H*.25,0,.075,H*.5,.45)
+      box(iron,s*w*.39,H*.72,-.21,.06,H*.53,.06)
+     }
+     for(let j=-1;j<=1;j++){
+      box(wood,0,H*.52,j*.16,w,.055,.144)
+      box(wood,0,H*(.82+j*.12),-.166,w,H*.105,.05)
+     }
+    }else if(type==='bin'){
+     H||=.9;w||=.45
+     cyl(green,0,H*.5,0,w/2,H)
+     cyl(iron,0,H,0,w*.53,.05)
+     cyl(0x171d1d,0,H+.03,0,w*.37,.02)
+    }else if(type==='lamp'){
+     H||=4
+     cyl(iron,0,H/2,0,.056,H)
+     cyl(0xffefcf,0,H,0,.13,.24)
+     cyl(iron,0,H+.14,0,.19,.05)
+    }else if(type==='sign'){
+     H||=1.65
+     cyl(steel,0,H/2,0,.03,H)
+     box(green,0,H*.83,0,w||.58,H*.34,.06)
+    }else box(wood,0,(H||1)/2,0,w||1,H||1,w||1)
+   }
+  }
+ })
+ for(const {kind,parent,items} of batches.values()){
+  const m=new T.InstancedMesh(shape[kind],new T.MeshStandardMaterial({roughness:.58,metalness:['pipe','ring','link'].includes(kind)?.34:.08}),items.length)
+  items.forEach(([matrix,col],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,new T.Color(col))})
+  m.castShadow=!!q&&kind!=='link';m.receiveShadow=true
+  m.name='Brod '+kind
+  parent.add(m)
+ }
+}
+
+;
+;(()=>{
+const tau=2*Math.PI,cl=(v,a,b)=>Math.max(a,Math.min(v,b)),H=(x,y)=>(ground([cl(x,-175,260),cl(y,-142,148)])??215)-215
+let renderer,camera,scene,sun,sky,fog,labels,updates,group,disc,envKey,courseKey,clock,anim=0,modeId,angle,pitch,alt,fly=false,walk,stick=[0,0],keys={},time0,tour=-1,frames=0,prev=0,then=0,lastDraw=0,lastShadow='',ratio=1,fx=[],pan=0,scale=1,failed=false,loading=false,full=false,guide=true,cin=0,stats4=false
+const pref=()=>S.visual??={q:1,season:1,hour:2,weather:0,fov:66}
+const views=['2D','Dron','Hráč','Za diskem','Od koše','Průlet','Prozkoumat']
+const climate=()=>{let a=pref(),hr=a.hour,weather=a.weather
+if(hr===5){let t=Number(new Intl.DateTimeFormat('cs',{timeZone:'Europe/Prague',hour:'numeric'}).formatToParts(new Date()).find(v=>v.type==='hour').value);hr=t<10?0:t<14?1:t<17?2:t<19?3:4}
+if(weather===5)weather=S.weather?.rain>0?4:S.weather?.cloud>75?2:S.weather?.cloud>20?1:0
+return [hr,weather]}
+function dispose(obj){
+ obj?.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();o.shadow?.dispose();if(o.isInstancedMesh)o.dispose()})
+}
+function make(T,hr,weather){
+ dispose(scene);scene=new T.Scene();camera=new T.PerspectiveCamera(60,1,.05,1100)
+ let seed=8123,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),{q,season}=pref()
+ labels=new T.Group();scene.add(labels);updates=[]
+ let warm=hr>=3,over=weather>=2,light=over?0xe7eeff:[0xffdfae,0xfff8ec,0xffedcc,0xffbd76,0xff9666][hr]
+ fog=over?0xb7c9ce:[0xffefd2,0xd3efff,0xe3f6f9,0xffd69a,0xffb697][hr]
+ const dome=over?0x7594a6:[0x4695ce,0x1e80c4,0x268acc,0x4583ac,0x61639b][hr]
+ scene.background=new T.Color(fog);scene.fog=new T.FogExp2(fog,weather===3?.016:[.0068,.004,.0029][q])
+ scene.add(new T.HemisphereLight(over?0xe3f2ff:0xfff9ec,0xb6b68b,over?1.86:warm?1.44:1.75))
+ sun=new T.DirectionalLight(light,over?.64:warm?2.45:2.08)
+ let axis=new T.Vector3(hr===0?-.8:.85,[.56,1.9,.95,.32,.13][hr],.32).normalize()
+ sun.position.copy(axis).multiplyScalar(110);scene.add(sun,sun.target)
+ renderer.shadowMap.enabled=q>0;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
+ sun.castShadow=!!q;sun.shadow.mapSize.setScalar(q===2?2048:1024);Object.assign(sun.shadow.camera,{left:-48,right:48,bottom:-48,top:48,near:.5,far:240});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.035;sun.shadow.bias=-.0002;lastShadow=''
+ sky=new T.Mesh(new T.SphereGeometry(900,40,22),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{topCol:{value:new T.Color(dome)},low:{value:new T.Color(fog)},s:{value:axis},cloud:{value:over?.92:weather===1?.59:.31},tm:{value:0}},vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
+ varying vec3 v;uniform vec3 topCol,low,s;uniform float tm,cloud;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(23.1,79.7)))*43758.54);}
+ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+ void main(){vec3 d=normalize(v);float h=max(0.,d.y),a=max(0.,dot(d,s));vec2 p=d.xz*2.7/(h+.09)+vec2(tm*.003,0.);
+ float n=noise(p)*.52+noise(p*2.15)*.28+noise(p*4.4)*.13+noise(p*9.)*.07;
+ vec3 c=mix(low,topCol,pow(smoothstep(-.01,.85,h),.46));
+ c=mix(c,mix(low,vec3(1.),.66),smoothstep(.78-cloud*.48,1.-cloud*.5,n)*smoothstep(.01,.16,h)*.86);
+ c+=vec3(1.,.72,.38)*(pow(a,14.)*.36+pow(a,480.)*.72+smoothstep(.9996,.99993,a)*3.)*(1.-cloud);
+ gl_FragColor=vec4(c,1.);
+ #include <colorspace_fragment>
+ }`}))
+ scene.add(sky)
+ let env={T,scene,c:S.c,quality:q,season,rand,height:H,updates,sun,labels}
+ land4(env);flora4(env);props4(env)
+ if(weather===4){
+ let v=Array.from({length:450},()=>[(rand()-.5)*25,rand()*15-4,(rand()-.5)*25]).flatMap(([x,y,z])=>[x,y,z,x+.04,y-.24,z])
+ let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));let rain=new T.LineSegments(g,new T.LineBasicMaterial({color:0xe9f9ff,transparent:true,opacity:.38}));scene.add(rain)
+ updates.push((t,w,cam)=>{rain.position.copy(cam.position);rain.position.y-=t*8%3})
+ }
+ group=null;fx=[];ratio=[.85,1.25,1.7][q];frames=0;prev=performance.now()
+}
+function place(T,a,dy=0){return new T.Vector3(a[0],H(...a)+dy,-a[1])}
+function traces(T){
+ if(group){scene.remove(group);dispose(group)}
+ group=new T.Group();scene.add(group);group.userData.pred=paths[0]
+ fx=paths.map(f=>{
+ let pts=f.points.map((a,i)=>place(T,a,Math.max(.09,f.heights?.[i]||0)))
+ let curve=new T.CatmullRomCurve3(pts),line=new T.Mesh(new T.TubeGeometry(curve,64,.025,6,false),new T.MeshBasicMaterial({color:f.color,transparent:true,opacity:.83}))
+ group.add(line)
+ return {curve,line}
+ })
+ disc=new T.Group()
+ let plate=new T.Mesh(new T.CylinderGeometry(.098,.108,.019,36),new T.MeshStandardMaterial({color:paths[0]?.color||d.color,roughness:.27}));disc.add(plate)
+ let stamp=new T.Mesh(new T.BoxGeometry(.115,.002,.023),new T.MeshBasicMaterial({color:0x172b20}));stamp.position.y=.011;disc.add(stamp);group.add(disc)
+}
+function reset(){
+ angle=0;pitch=0;scale=1;alt=8;walk=start.slice();stick=[0,0];keys={};time0=performance.now()
+}
+function film(T,t,dt,view){
+ let sec=(t-time0)/1000,idx=tour>=0?(tour+Math.floor(sec/14))%6:S.i,j=S.c.holes[idx],a=tour>=0?j.tee:start,b=j.basket,yaw=Math.atan2(b[0]-a[0],b[1]-a[1]),turn=yaw+angle
+ let pt=place(T,a),end=place(T,b,.92),direction=new T.Vector3(Math.sin(turn),0,-Math.cos(turn)),target=end.clone(),eye=pt.clone()
+ if(view===1){
+ let span=cl(dist(a,b),20,120)*scale;target.lerpVectors(pt,end,.51);eye.copy(target).addScaledVector(direction,-span*.81);eye.y+=span*cl(.63+pitch,.16,2)
+ }else if(view===4||view===2||view===6){
+ if(view===4){eye=place(T,b,1.55);direction.negate()}
+ if(view===2)eye.y+=1.70
+ if(view===6){
+ let speed=dt*(fly?16:4),u=(+!!keys.KeyD-!!keys.KeyA+stick[0])*speed,v=(+!!keys.KeyW-!!keys.KeyS-stick[1])*speed
+ walk[0]=cl(walk[0]+u*Math.cos(turn)+v*Math.sin(turn),-174,258)
+ walk[1]=cl(walk[1]-u*Math.sin(turn)+v*Math.cos(turn),-143,148)
+ eye=place(T,walk,fly?alt:1.7)
+ }
+ target.copy(eye).add(direction);target.y+=Math.tan(cl(pitch-.023,-1.23,1.23))
+ }else if(view===5){
+ if(tour>=0&&sec>=84){tour=-1;queueMicrotask(()=>setView4(1));return}
+ let u=(sec%14)/14,alpha=u*u*(3-2*u),side=new T.Vector3(Math.cos(yaw),0,Math.sin(yaw))
+ eye.lerpVectors(pt,end,alpha);eye.addScaledVector(direction,-(1-alpha)*12-1.6);eye.addScaledVector(side,Math.sin(u*tau)*5+1.1);eye.y+=.46+14*(1-alpha)**2+Math.sin(alpha*Math.PI)*2
+ let el=$('#cine4');if(el)el.textContent='Jamka '+(idx+1)+' · '+(14-Math.floor(sec%14))+' s'
+ }else if(view===3&&fx.length){
+ let u=progress||0,f=fx[0].curve;target=f.getPoint(u);eye.copy(target).addScaledVector(direction,-2.15*scale);eye.y+=.75;target.y+=.12
+ }
+ if(fx.length){let u=progress??0
+ disc.position.copy(fx[0].curve.getPoint(u));disc.visible=Number.isFinite(progress)||view===3
+ disc.rotation.order='ZXY';disc.rotation.y=(paths[0].mirror||1)*u*(paths[0].duration||3)*(paths[0].rpm||700)*tau/60;disc.rotation.z=p.angle*Math.PI/180
+ for(let f of fx){f.line.visible=guide&&view!==5&&view!==6;f.line.geometry.setDrawRange(0,Number.isFinite(progress)?Math.floor(u*64)*36:Infinity)}
+ }
+ labels.visible=guide;camera.position.copy(eye);camera.lookAt(target);sky.position.copy(eye)
+ let sh=[Math.round(eye.x/20)*20,Math.round(eye.z/20)*20]
+ if(sh.join()!=lastShadow){lastShadow=sh.join();sun.target.position.set(sh[0],0,sh[1]);sun.position.copy(sky.material.uniforms.s.value).multiplyScalar(110).add(sun.target.position);renderer.shadowMap.needsUpdate=true}
+}
+function zoom(n){scale=cl(scale*n,.26,3);if(fly)alt=cl(alt*n,2,85)}
+function events(el){
+ let touch=new Map(),tap=0,moved=0
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);touch.set(e.pointerId,[e.clientX,e.clientY]);moved=0}
+ const gap=()=>{let [a,b]=touch.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
+ el.onpointermove=e=>{let v=touch.get(e.pointerId);if(!v)return
+ let a=e.clientX-v[0],b=e.clientY-v[1],g=touch.size===2?gap():0
+ touch.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(a)+Math.abs(b)
+ if(g){zoom(g/Math.max(1,gap()));return}
+ angle-=a*.006;pitch=cl(pitch+b*.005,-1.15,1.15)}
+ el.onpointerup=e=>{
+ touch.delete(e.pointerId)
+ if(S.layers.view===6&&moved<8){
+ let now=performance.now()
+ if(now-tap<350){let T=T4,r=el.getBoundingClientRect(),ray=new T.Raycaster()
+ ray.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),camera)
+ for(let i=1;i<200;i+=.3){let v=ray.ray.at(i,new T.Vector3());if(v.y<=H(v.x,-v.z)){walk=[v.x,-v.z];break}}}
+ tap=now}}
+ el.onpointercancel=()=>touch.clear()
+ el.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.12:.9)}
+}
+window.addEventListener('keydown',e=>{if(!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))keys[e.code]=true})
+window.addEventListener('keyup',e=>keys[e.code]=false)
+window.addEventListener('blur',()=>{keys={};stick=[0,0]})
+function viewActive(){return [5,6].includes(S.layers?.view)}
+function frame(t){
+ if(!renderer?.domElement.isConnected)return
+ anim=requestAnimationFrame(frame)
+ if(document.hidden||t-lastDraw<(playing||viewActive()?15:30))return
+ const dt=cl((t-lastDraw)*.001,0,.1);lastDraw=t
+ let el=renderer.domElement,w=el.clientWidth,h=el.clientHeight
+ if(!w||!h)return
+ let r=Math.min(ratio,devicePixelRatio)
+ if(el.width!==Math.floor(w*r)||el.height!==Math.floor(h*r)){renderer.setPixelRatio(r);renderer.setSize(w,h,false)}
+ camera.aspect=w/h;camera.fov=cl(pref().fov*(S.layers.view===1?1:Math.sqrt(scale)),25,100);camera.updateProjectionMatrix()
+ film(T4,t,dt,S.layers.view)
+ sky.material.uniforms.tm.value=t/1000
+ for(let fn of updates)fn(t/1000,p.wind,camera)
+ renderer.render(scene,camera)
+ frames++
+ if(t-prev>1400){
+ let fps=frames*1000/(t-prev);if(fps<24&&frames>3)ratio=Math.max(.65,ratio*.82)
+ let e=$('#meter4');if(e)e.textContent=rnd(fps)+' FPS · '+renderer.info.render.calls+' dávek · '+rnd(renderer.info.render.triangles/1000)+' tis. trojúhelníků'
+ prev=t;frames=0
+ }
+}
+window.setView4=(id,all=false)=>{
+ if(!S.layers)mapLayers()
+ S.layers.view=id;tour=all?0:-1;modeId='';mode='aim';if(!id)full=false
+ if(id===6||id===5)stopTracking()
+ render();scrollTo(0,0)
+ if(id===3&&paths.length)play()
+}
+window.stop4=()=>{cancelAnimationFrame(anim);stick=[0,0];keys={}}
+function fallback(err){
+ console.warn('3D',err);failed=true;full=false;stop4();S.layers.view=0;render()
+}
+window.mount4=(canvas)=>{
+ let view=S.layers?.view
+ if(failed||tab!==0||!view||S.training||S.pending||['origin','target','drop','pos','edit'].includes(mode)||ground(start)==null)return false
+ if(!window.T4){
+ if(!loading){loading=true;let script=document.createElement('script');script.onload=()=>draw();script.onerror=fallback;script.src='./three170.js';document.head.append(script)}
+ return true}
+ if(renderer?.domElement.isConnected&&renderer.domElement.parentNode===canvas.parentNode){if(group?.userData.pred!==paths[0])traces(T4);return true}
+ try{
+ const T=T4
+ if(!renderer){
+ renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'})
+ renderer.domElement.addEventListener('webglcontextlost',fallback)
+ renderer.domElement.className='web4';events(renderer.domElement)
+ }
+ const el=renderer.domElement,parent=canvas.parentNode
+ parent.classList.add('live4');if(full)parent.classList.add('full4')
+ parent.append(el)
+ let k=[S.i,view,start[0],start[1],tour].join()
+ if(modeId!==k){modeId=k;reset()}
+ const [hour,weather]=climate(),key=[hour,weather,pref().q,pref().season,JSON.stringify(S.c.holes,(k,v)=>k==='photo'?undefined:v)].join()
+ if(key!==envKey){make(T,hour,weather);envKey=key}
+ traces(T)
+ const tools=document.createElement('div')
+ tools.className='hud4';parent.append(tools)
+ tools.innerHTML='<div class=top4>'+sel(views.map((v,i)=>[i,v]),view,'setView4(+this.value)')+btn(full?'Zavřít':'⛶','expand4()')+'</div><div class=right4>'+btn('+','z4(.8)')+btn('−','z4(1.25)')+btn('◎','home4()')+btn(guide?'Skrýt':'Značky','guides4()')+'</div><div class=bottom4>'+
+ (view===6?'<div id=stick4><span>✥</span></div>'+btn(fly?'Chůze':'Let','fly4()'):view===5?'<b id=cine4>Průlet</b>':btn('▷ Hod','play()'))+
+ '<small>UB　/　'+(S.i+1)+'　·　'+rnd(dist(start,h.basket))+' m</small></div>'+(stats4?'<small id=meter4></small>':'')
+ let joy=$('#stick4')
+ if(joy){
+ joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);joy.onpointermove(e)}
+ joy.onpointermove=e=>{if(!joy.hasPointerCapture(e.pointerId))return
+ let r=joy.getBoundingClientRect();stick=[cl((e.clientX-r.left-36)/34,-1,1),cl((e.clientY-r.top-36)/34,-1,1)];joy.firstChild.style.transform='translate('+stick[0]*20+'px,'+stick[1]*20+'px)'}
+ joy.onlostpointercapture=()=>{stick=[0,0];joy.firstChild.style.transform=''}
+ }
+ stop4();frame(performance.now())
+ }catch(e){fallback(e)}
+ return true
+}
+window.z4=zoom;window.home4=reset
+window.expand4=()=>{full=!full;$('.live4').classList.toggle('full4',full)}
+window.fly4=()=>{fly=!fly;render()}
+window.guides4=()=>{guide=!guide;render()}
+window.panel4=()=>{
+ let a=pref(),choice=(label,key,list)=>'<label>'+label+sel(list.map((v,i)=>[i,v]),a[key],"S.visual."+key+"=+this.value;render()")+'</label>'
+ return (failed?box('3D není dostupné. Zůstává 2D mapa.'):row(btn('Dron','setView4(1)',S.layers?.view===1),btn('Hráč','setView4(2)',S.layers?.view===2),btn('Prozkoumat','setView4(6)',S.layers?.view===6))+row(btn('Za diskem','setView4(3)'),btn('Od koše','setView4(4)'),btn('Průlet','setView4(5)'))+row(btn('Prohlídka celého hřiště','setView4(5,true)'),btn('2D mapa','setView4(0)')))+
+ more('Grafika · prostředí',row(choice('Kvalita','q',['Úsporná','Vyvážená','Ultra']),choice('Období','season',['Jaro','Léto','Podzim','Zima']))+
+ row(choice('Světlo','hour',['Ráno','Poledne','Odpoledne','Zlatá hodina','Západ','Nyní']),choice('Obloha','weather',['Slunce','Polojasno','Zataženo','Mlha','Déšť','Dle předpovědi']))+
+ num('Zorné pole °',a.fov,'S.visual.fov=+this.value;render()',35,95)+btn('Výkon','meter4toggle()',stats4)+
+ '<p>Otáčej tahem, přibližuj dvěma prsty. V průzkumu použij joystick nebo WASD, dvojitým klepnutím se přesuň. Průlet trvá 14 s na jamku.</p><small>Terén podle ČÚZK. Výsadba, břehy, vybavení a vzdálené kopce jsou orientační. Prohlídka se nezapisuje do hry.</small>')
+}
+window.meter4toggle=()=>{stats4=!stats4;render()}
+})()
 
 </script></body></html>
