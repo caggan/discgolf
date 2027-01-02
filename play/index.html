@@ -1,0 +1,420 @@
+<!doctype html><html lang="cs"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>DiscGolf PLAY 1.0</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#10382d">
+<style>
+*{box-sizing:border-box}body{--paper:#eef3eb;--ink:#10382d;--card:white;background:var(--paper);color:var(--ink);font:16px/1.4 system-ui;margin:auto;max-width:560px;padding:12px 14px calc(24px + env(safe-area-inset-bottom))}body.dark{--paper:#09271f;--ink:#f3fff2;--card:#1c4037}
+button,select,input,a,summary{font:inherit;font-weight:650;color:inherit;background:var(--card);border:0;border-radius:15px;min-height:50px;padding:12px;margin:4px 0;width:100%;display:block;cursor:pointer;text-align:center;text-decoration:none;touch-action:manipulation}button:active{transform:scale(.98)}input[type=checkbox]{width:22px;min-height:22px;accent-color:#28784c}label,.row,header{display:flex;align-items:center;gap:6px}label>*{min-width:0}.row>*{flex:1;min-width:0;overflow-wrap:anywhere}header{justify-content:space-between;font-weight:900}header button{width:auto;background:none;padding:6px}header b{font-style:italic;letter-spacing:-1px;font-size:21px}.cta{background:#c2f450;color:#102c21;font-weight:900;min-height:65px;font-size:19px}.hero{background:#10382d;color:white;padding:25px;border-radius:25px;margin:16px 0;overflow:hidden}.hero strong{font:italic 1000 68px/1 system-ui;letter-spacing:-5px;color:#c2f450}h2,h3,p{margin:8px 0}small{font-size:13px;font-weight:550}section{padding:13px;background:var(--card);border-radius:18px;margin:8px 0;overflow-wrap:anywhere}.tabs button{padding:7px 2px;font-size:14px;border-bottom:5px solid var(--c)}.tabs b{display:block;font-size:21px}.on{outline:3px solid var(--ink)}.big{font-size:42px;font-weight:900;letter-spacing:-2px;line-height:1.15}footer{position:sticky;bottom:0;padding:5px 0 env(safe-area-inset-bottom);background:var(--paper)}i{display:inline-block;width:29px;height:29px;border:3px double #0004;border-radius:50%;vertical-align:middle;box-shadow:inset 2px 3px 6px #fff9,inset -2px -3px 5px #0003}dialog{border:none;border-radius:22px;background:var(--paper);color:var(--ink);width:min(94%,500px)}dialog::backdrop{background:#001d18bb}summary{text-align:left}table{width:100%;font-size:13px}#msg{color:#fff;background:#98430b;border-radius:12px}#msg:not(:empty){padding:10px}svg{display:block;max-width:100%}
+</style><header><button onclick="home()"><b>DiscGolf PLAY</b> 1.0</button><button onclick="document.body.classList.toggle('dark');localStorage.playDark=+document.body.classList.contains('dark')" aria-label="Změnit motiv">◐</button></header><div id="msg" role="status"></div><main>Načítám hřiště…</main><dialog></dialog><script>
+// Jednorázové měření ve stoje. Přesnost zařízení nezmenšujeme počtem vzorků.
+function measure(slow, progress, success, error) {
+  const geo = navigator.geolocation, start = Date.now(), samples = [];
+  let stopped = false, watch, timer, settle;
+  function cancel() {
+    stopped = true;
+    clearTimeout(timer);
+    clearTimeout(settle);
+    if (watch != null) geo.clearWatch(watch);
+  }
+  function fail(message) {
+    if (stopped) return;
+    cancel();
+    error(message);
+  }
+  function finish() {
+    if (stopped) return;
+    if (!samples.length) return fail('GPS bez signálu. Zkus to znovu nebo zapiš hod ručně.');
+    const gap = (a,b) => Math.hypot(a.lat-b.lat, (a.lon-b.lon)*Math.cos(a.lat*Math.PI/180))*111195;
+    const median = a => a.sort((x,y)=>x-y)[Math.floor((a.length-1)/2)];
+    // Robustní střed nejprve bez vah, aby jediný odlehlý bod s malou chybou nepřevážil.
+    const center = samples.map(p=>({p,r:median(samples.map(q=>gap(p,q)))}))
+      .sort((a,b)=>a.r-b.r || a.p.acc-b.p.acc)[0];
+    const near = samples.filter(p=>gap(center.p,p)<=Math.max(6,2.5*center.r));
+    const best = Math.min(...near.map(p=>p.acc));
+    let lat=0, lon=0, weight=0, acc=0;
+    for (const p of near) {
+      if (p.acc > 2*best) continue;
+      const w = 1/Math.max(2,p.acc)**2;
+      lat+=w*p.lat; lon+=w*p.lon; acc+=w*p.acc; weight+=w;
+    }
+    cancel();
+    success({lat:lat/weight, lon:lon/weight, acc:Math.max(acc/weight,center.r), time:Date.now()});
+  }
+  timer = setTimeout(finish, slow ? 16000 : 8500);
+  try {
+    if (!geo) throw Error();
+    watch = geo.watchPosition(({coords:c,timestamp:t})=>{
+      if (stopped || !Number.isFinite(t) || t<start-1000 || t<=samples.at(-1)?.time) return;
+      const {latitude:lat,longitude:lon,accuracy:acc}=c;
+      if (![lat,lon,acc].every(Number.isFinite) || Math.abs(lat)>90 || Math.abs(lon)>180 || acc<=0) return;
+      samples.push({lat,lon,acc,time:t});
+      progress(acc);
+      if (samples.length >= (slow?5:3) && acc<= (slow?5:10) && !settle)
+        settle=setTimeout(finish, Math.max(0,start+(slow?5000:1500)-Date.now()));
+    }, e=>{
+      if (e.code===1) fail('Povol přístup k poloze v prohlížeči nebo zapiš hod ručně.');
+      else if (e.code===3) finish();
+    }, {enableHighAccuracy:true,maximumAge:0,timeout:slow?15000:8000});
+  } catch {
+    queueMicrotask(()=>fail('GPS není dostupná. Otevři aplikaci přes HTTPS nebo zapiš hod ručně.'));
+  }
+  return cancel;
+}
+
+</script><script>
+// North-up, short-range tangent plane. Distances use the shared geodesic helper.
+function mapView(h, phone, active) {
+  const valid = p => p && Number.isFinite(p.lat) && Number.isFinite(p.lon) &&
+    Math.abs(p.lat)<=90 && Math.abs(p.lon)<=180;
+  const shots=h.rows.flatMap(r=>r.shots.flatMap(s=>[s.a,s.b]).concat(r.pending?.a));
+  const origin=[h.tee,h.basket,...shots,phone].find(valid);
+  if(!origin) return '<p>Mapa čeká na první GPS bod.</p>';
+  const nearby=p=>valid(p)&&dist(origin,p)<500;
+  const points=[h.tee,h.basket,...shots,phone].filter(nearby);
+  const x=p=>111320*Math.cos(origin.lat*Math.PI/180)*(p.lon-origin.lon);
+  const y=p=>111132*(origin.lat-p.lat);
+  const xs=points.map(x), ys=points.map(y);
+  const box=a=>[Math.min(...a),Math.max(...a)];
+  const [l,r]=box(xs), [t,b]=box(ys);
+  const k=Math.min(246/Math.max(1,r-l),102/Math.max(24,b-t));
+  const X=p=>Math.round(164+k*(x(p)-(l+r)/2));
+  const Y=p=>Math.round(77+k*(y(p)-(t+b)/2));
+  const line=(a,b,c,w,attr='')=>nearby(a)&&nearby(b)?
+    `<path d="M${X(a)} ${Y(a)}L${X(b)} ${Y(b)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${attr}/>`:'';
+  const at=(p,body)=>nearby(p)?`<g transform="translate(${X(p)} ${Y(p)})">${body}</g>`:'';
+  let out=`<svg role="img" aria-label="Schéma jamky, sever nahoře. Čísla označují hráče." viewBox="0 0 328 154" width="100%" height="154" style="display:block;border-radius:16px;background:#e5f1df;font:700 11px system-ui;text-anchor:middle" fill="#204738">`;
+  const step=[1,2,5,10,20,50,100,200,500].find(n=>n*k>=19)||500;
+  for(let i=164;i<328;i+=step*k)out+=`<path d="M${i} 0v154M${328-i} 0v154" stroke="#d4e6d0"/>`;
+  for(let i=77;i<154;i+=step*k)out+=`<path d="M0 ${i}h328M0 ${154-i}h328" stroke="#d4e6d0"/>`;
+  out+=`<path d="M15 7l5 13-5-3-5 3Z"/><text x="15" y="32">S</text><text x="24" y="142">${step} m</text><path d="M8 145v3h${step*k}v-3" stroke="#204738" fill="none"/>`;
+  out+=line(h.tee,h.basket,'#fff',8)+line(h.tee,h.basket,'#73987b',2,'stroke-dasharray="4 5"');
+  const pos=h.rows.map(row=>row.pending?.a||row.shots.at(-1)?.b);
+  const from=pos[active]||h.tee;
+  if(nearby(from)&&nearby(h.basket)){
+    const dx=X(h.basket)-X(from),dy=Y(h.basket)-Y(from);
+    out+=line(from,h.basket,'#154b37',1.7,'stroke-dasharray="3 5"');
+    if(Math.hypot(dx,dy)>32)out+=at(from,`<path transform="rotate(${Math.atan2(dy,dx)*180/Math.PI}) translate(${Math.hypot(dx,dy)-19} 0)" d="M5 0L-4 -5V5Z"/>`);
+  }
+  h.rows.forEach((row,i)=>row.shots.forEach(s=>{
+    out+=line(s.a,s.b,colors[i],i===active?3.5:2)+[s.a,s.b].map(p=>at(p,`<circle r="3" fill="${colors[i]}" stroke="white"/>`)).join('');
+  }));
+  out+=at(h.tee,'<rect x="-9" y="-9" width="18" height="18" rx="4" fill="#174838"/><text y="4" fill="white">T</text>');
+  out+=at(h.basket,'<circle r="10" fill="#ffca4b" stroke="#704812"/><path d="M-6 -5H6M-5 -3L-3 3H3L5 -3M0 -4V7" stroke="#463008" fill="none" stroke-width="2"/>');
+  out+=at(phone,'<circle r="10" fill="#006cff" opacity=".22"/><circle r="5" fill="#006cff" stroke="white" stroke-width="2"/>');
+  const used=[h.tee,h.basket,phone].filter(nearby).map(p=>[X(p),Y(p)]);
+  pos.forEach((p,i)=>{
+    if(!nearby(p))return;
+    let u=X(p),v=Y(p);
+    for(let n=0;n<36&&used.some(([a,b])=>Math.hypot(u-a,v-b)<21);n++){
+      const radius=22+21*Math.floor(n/12);
+      u=Math.max(12,Math.min(316,X(p)+radius*Math.cos(n*Math.PI/6)));
+      v=Math.max(12,Math.min(142,Y(p)+radius*Math.sin(n*Math.PI/6)));
+    }
+    used.push([u,v]);
+    out+=`<path d="M${X(p)} ${Y(p)}L${u} ${v}" stroke="${colors[i]}"/><circle cx="${u}" cy="${v}" r="10" fill="${colors[i]}" stroke="${i===active?'#14281d':'white'}" stroke-width="2"/><text x="${u}" y="${v+4}" fill="white" stroke="#13281c" stroke-width="2" paint-order="stroke">${i+1}</text>`;
+  });
+  if([phone,...shots].some(p=>valid(p)&&!nearby(p)))out+='<text x="250" y="147">GPS mimo jamku</text>';
+  return out+'</svg>';
+}
+
+</script><script>
+// Jediný průchod fyzickými hody. Tresty jsou součástí souhrnu jamky.
+function* playRows(rounds) {
+  for (const r of rounds) for (const h of r.holes)
+    for (const [i,row] of h.rows.entries()) yield [r,h,r.players[i],row];
+}
+
+function stats(rounds,discs) {
+  const groups = new Map(discs.map(d=>[d.name,{d,shots:[]}]));
+  const group = (list,key)=>{
+    const map=new Map();
+    for(const x of list){
+      const k=key(x);
+      if(!map.has(k))map.set(k,[]);
+      map.get(k).push(x);
+    }
+    return map;
+  };
+  for (const [r,h,p,row] of playRows(rounds)) for(const shot of row.shots){
+    const name=shot.disk||'Bez disku';
+    if(!groups.has(name))groups.set(name,{shots:[]});
+    groups.get(name).shots.push({name:p.name,m:shot.m,type:shot.type||'Neurčeno'});
+  }
+  function metrics(list) {
+    const ms=list.map(x=>x.m).filter(Number.isFinite).sort((a,b)=>a-b);
+    if(!ms.length)return list.length+'× · bez měření';
+    const f=n=>n.toLocaleString('cs-CZ',{maximumFractionDigits:1});
+    const q=t=>{
+      const i=t*(ms.length-1),a=Math.floor(i);
+      return f(ms[a]+(ms[Math.ceil(i)]-ms[a])*(i-a));
+    };
+    return list.length+'× · změřeno '+ms.length+'<br>Průměr '+f(ms.reduce((a,b)=>a+b,0)/ms.length)+' m · medián '+q(.5)+' m<br>Max '+q(1)+' m'+(ms.length>3?' · středních 50 % '+q(.25)+'–'+q(.75)+' m':'');
+  }
+  const byType=list=>Array.from(group(list,x=>x.type),([key,items])=>'<p><b>'+esc(key)+'</b> · '+metrics(items)+'</p>').join('');
+  return Array.from(groups,([name,{d,shots}])=>{
+    const color=/^#[a-f0-9]{6}$/i.test(d?.color)?d.color:'#888';
+    return '<details><summary><span style="color:'+color+'">●</span> '+esc(name)+' · '+shots.length+'×</summary>'+
+      (d?'<p>'+esc([d.type,d.speed,d.glide,d.turn,d.fade].join(' · '))+'</p>':'')+
+      (shots.length?byType(shots)+Array.from(group(shots,x=>x.name),([key,items])=>'<details><summary>'+esc(key)+' · '+items.length+'×</summary>'+byType(items)+'</details>').join(''):'Zatím bez hodů')+'</details>';
+  }).join('');
+}
+
+function exportCSV(rounds) {
+  const cell=v=>{
+    if(typeof v==='number')return String(v).replace('.',',');
+    let t=String(v??'');
+    if(/^\s*[=+@-]|^[\t\r\n]/.test(t))t="'"+t;
+    return '"'+t.replaceAll('"','""')+'"';
+  };
+  const lines=['Záznam;Kolo;Datum kola;Hřiště;Jamka;Par;Hráč ID;Hráč;Tresty;Skóre;Dokončeno;Pořadí;Hod ID;Disk;Typ;Metry;Čas;Upraveno;Odhoz lat;Odhoz lon;Odhoz ± m;Čas odhozu;Dopad lat;Dopad lon;Dopad ± m;Čas dopadu'];
+  const date=t=>t!=null&&Number.isFinite(+new Date(t))?new Date(t).toISOString():t;
+  const point=x=>[x?.lat,x?.lon,x?.acc,date(x?.time)];
+  const line=values=>lines.push(values.map(cell).join(';'));
+  for(const [r,h,p,row] of playRows(rounds)){
+    const base=[r.id,date(r.date),r.course,h.n,h.par,p.id,p.name];
+    line(['Jamka',...base,row.pen,row.score??(row.shots.length+row.pen),row.done?'ano':'ne',...Array(15).fill('')]);
+    row.shots.forEach((s,i)=>line(['Hod',...base,'','','',i+1,s.id,s.disk,s.type,s.m,date(s.time),s.edited?'ano':'ne',...point(s.a),...point(s.b)]));
+  }
+  download('DiscGolf_PLAY.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');
+}
+
+</script><script>
+const q=s=>document.querySelector(s),main=q('main'),dlg=q('dialog'),colors=['#129d87','#eb7629','#5284fb','#bd55c7','#dbad12'],parks={},uid=()=>crypto.randomUUID(),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),btn=(t,a,c='')=>`<button class="${c}" onclick="${a}">${t}</button>`,met=m=>m==null?'—':Math.round(m*10)/10+' m',sum=a=>a.reduce((x,y)=>x+y,0),join=a=>a.join(''),rounds=()=>[...D.history,...(D.game?[D.game]:[])],base=new URL('../',location.href)
+let D={version:1,history:[],profiles:[],approved:{},last:'ub'},db,g,h,r,p,phone,cancel,discs=[],savingError=false
+if(localStorage.playDark==='1')document.body.classList.add('dark')
+function dist(a,b){
+ if(!a||!b)return null
+ const rad=Math.PI/180,s=x=>Math.sin(x*rad/2)**2
+ return 12742000*Math.asin(Math.sqrt(Math.min(1,s(a.lat-b.lat)+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*s(a.lon-b.lon))))
+}
+function save(){
+ let t=db.transaction('data','readwrite'),o=t.objectStore('data'),req=o.get('play1'),old=D.rev||0
+ D.rev=old+1
+ const copy=structuredClone(D)
+ req.onsuccess=()=>{if((req.result?.rev||0)!==old)t.abort();else o.put(copy,'play1')}
+ t.onabort=()=>{savingError=true;q('#msg').textContent='Neuloženo. Zkontroluj místo nebo jiné otevřené okno. Exportuj JSON a obnov stránku.'}
+}
+const openPlay=indexedDB.open('dg-'+base.pathname,1)
+openPlay.onupgradeneeded=()=>openPlay.result.createObjectStore('data')
+openPlay.onerror=()=>main.textContent='Povol v prohlížeči místní úložiště.'
+openPlay.onsuccess=()=>{
+ db=openPlay.result
+ db.transaction('data').objectStore('data').get('play1').onsuccess=e=>{
+ D=e.target.result||D
+ loadPark()
+ }}
+navigator.serviceWorker?.register('../sw.js').catch(()=>{})
+let frame,queue=['ub','dn','kl']
+function loadPark(){
+ if(!queue.length)return home()
+ frame=document.createElement('iframe');frame.hidden=true;
+ frame.onload=event=>{
+ const el=event.target,w=el.contentWindow
+ if(!w||!w.course)return
+ const wait=setInterval(async()=>{
+ if(!el.isConnected)return clearInterval(wait)
+ if(!w.document.querySelector('header button'))return
+ clearInterval(wait)
+ const point=x=>{let [lon,lat]=w.ll(x);return {lat,lon}}
+ const id=new URL(w.location.href).searchParams.get('course'),v=await w.read52({ub:'v1',dn:'dn-v1',kl:'kl-v1'}[id])
+ let src=v?.forest52?v.c:w.course
+ receive52({id,name:src.name,holes:src.holes.map(h=>({tee:point(h.tee),basket:point(h.basket),par:h.par,length:h.length})),discs:v?.discs||w.init().discs})
+ },100)
+ };frame.src='../?course='+queue.shift()+'#playData';document.body.append(frame)
+}
+function receive52(data){
+ let c=structuredClone(data);parks[c.id]=c
+ for(let d of c.discs)if(!discs.some(x=>x.name===d.name))discs.push(d)
+ frame.remove();loadPark()
+}
+setTimeout(()=>{if(Object.keys(parks).length<3)main.innerHTML='Hřiště se nenačetla. Otevři online aktuální verzi 5.2 s PLAY.'+btn('Zkusit znovu','location.reload()')},15000)
+function showPage(s){dlg.close();main.innerHTML=s;scrollTo(0,0)}
+function popup(s){dlg.innerHTML=s+btn('Zpět','dlg.close()');if(!dlg.open)dlg.showModal()}
+function home(){
+ if(!db||queue.length||!parks.kl)return
+ showPage(`<div class="hero"><small>DISC GOLF　 /　 GPS</small><br><strong>PLAY</strong><svg viewBox="0 0 310 78"><path d="M-5 72 Q65 7 162 47 T330 12" stroke="#477661" stroke-width="32" fill="none"/><path d="M0 64 Q90 -24 269 28" stroke="#c2f450" stroke-width="2" fill="none" stroke-dasharray="6 5"/><ellipse cx="268" cy="27" rx="33" ry="7" fill="#c2f450" transform="rotate(12 268 27)"/></svg>${parks[D.game?.course||D.last].name} · ${D.game?D.game.players.length+' os. · jamka '+D.game.holes.at(-1).n:'1–5 hráčů'}</div>`+
+ (D.game?btn('Pokračovat ve hře →','game()','cta'):btn('Nová hra →','setup()','cta'))+
+ (D.game?btn('Nová hra','setup()'):btn('Hrát sólo · '+parks[D.last].name,'setup(true)'))+
+ btn('Historie her','historyView()')+btn('Moje disky','bag()')+'<a href="../">← Disc Caddie 5.2</a><center><small id="off">Příprava offline…</small></center>')
+ navigator.serviceWorker?.ready.then(()=>{if(q('#off'))q('#off').textContent='Offline režim připraven · data v tomto zařízení'})
+}
+function setup(quick=false){
+ if(D.game&&!confirm('Uložit dosavadní kolo do historie a začít nové?'))return
+ showPage(`<h2>Nová hra</h2><select id="park" onchange="holes()">${join(Object.values(parks).map(c=>`<option value="${c.id}" ${D.last===c.id?'selected':''}>${c.name}</option>`))}</select><div class="row"><select id="count" onchange="names()">${join(colors.map((_,i)=>`<option value="${i+1}">Hráči · ${i+1}</option>`))}</select><select id="start"></select></div><p>Jméno · GPS · uložit profil</p><datalist id="profiles">${join(D.profiles.map(x=>`<option value="${esc(x.name)}">`))}</datalist>${join(colors.map((c,i)=>`<label class="player"><i style="background:${c};flex:none"></i><input list="profiles" maxlength="24" value="${i?'':esc(D.profiles[0]?.name||'Ivo')}" placeholder="Hráč ${i+1}"><input type="checkbox" checked aria-label="GPS"><input type="checkbox" ${i?'':'checked'} aria-label="Uložit profil"></label>`))}`+btn('Začít kolo','begin()','cta')+btn('Zpět','home()'))
+ holes();names();if(quick)begin()
+}
+function names(){document.querySelectorAll('.player').forEach((el,i)=>el.style.display=i<+q('#count').value?'flex':'none')}
+function holes(){q('#start').innerHTML=join(parks[q('#park').value].holes.map((_,i)=>`<option value="${i+1}">Jamka ${i+1}</option>`))}
+function begin(){
+ const players=Array.from(document.querySelectorAll('.player')).slice(0,+q('#count').value).map((el,i)=>{
+ const [a,b,c]=el.querySelectorAll('input'),name=a.value.trim()||'Hráč '+(i+1),profile=D.profiles.find(x=>x.name===name)
+ return {name,id:profile?.id||uid(),gps:b.checked,keep:c.checked,disk:profile?.disk||''}
+ })
+ if(new Set(players.map(x=>x.name)).size!==players.length)return alert('Odliš jména hráčů.')
+ for(let x of players)if(x.keep&&!D.profiles.some(y=>y.id===x.id))D.profiles.push({...x})
+ if(D.game)D.history.unshift(D.game)
+ g=D.game={id:uid(),date:Date.now(),course:D.last=q('#park').value,players,holes:[]}
+ next(+q('#start').value)
+}
+function next(n){
+ let c=parks[g.course],src=c.holes[n-1]
+ g.active=0;g.holes.push({...src,n,tee:D.approved[g.course+'-'+n+'-tee']||src.tee,basket:D.approved[g.course+'-'+n+'-basket']||src.basket,rows:g.players.map(()=>({pen:0,shots:[],type:'Odhoz'}))});update()
+}
+function update(){save();game()}
+const count=x=>x.score??(x.shots.length+x.pen),rel=n=>n>0?'+'+n:n===0?'E':n
+function game(){
+ g=D.game;h=g.holes.at(-1);r=h.rows[g.active];p=g.players[g.active]
+ let last=r.shots.at(-1),a=r.pending?.a||last?.b,all=h.rows.every(x=>x.done),park=parks[g.course],d=discs.find(d=>d.name===p.disk)
+ showPage(`<small>${park.name} · Dohráno ${g.holes.filter(l=>l.rows.every(x=>x.done)).length}/${park.holes.length} · ${gpsLabel(phone)}</small>
+ <div class="row"><div><b>Jamka ${h.n} · Par ${h.par}</b><br><small>${esc(p.name)} · ${count(r)} hodů</small></div><div style="text-align:right"><small>${a?'Ke koši':last?'Poloha neznámá':'Z odpaliště'} ≈</small><br><span class="big">${last&&!a?'—':Math.round(dist(a||h.tee,h.basket))} m</span></div></div>
+ <div class="row tabs">${join(g.players.map((x,i)=>`<button class="${g.active===i?'on':''}" style="--c:${colors[i]}" onclick="g.active=${i};update()">${esc(x.name)}<b>${count(h.rows[i])}${h.rows[i].pending?' •':h.rows[i].done?' ✓':''}</b></button>`))}</div>
+ ${mapView(h,phone,g.active)}
+ <small>${last?'Poslední hod · '+detail(last,h):'Orientační mapa · GPS se zapne při měření'}</small>`+
+ (all?summary(g,h)+btn(g.holes.length===park.holes.length?'Výsledky kola':'DALŠÍ JAMKA','advance()','cta'):r.done?btn('Další hráč','switchNext()','cta'):
+ `<div class="row">${btn(icon(d)+' '+esc(p.disk||'Změnit disk'),'choose()')}<select onchange="r.type=this.value;update()">${join(['Odhoz','Příhoz','Putt'].map(t=>`<option ${r.type===t?'selected':''}>${t}</option>`))}</select></div>
+ <footer>${btn(r.pending?'ZAZNAMENAT DOPAD':p.gps?'ZAZNAMENAT ODHOZ':'+ HOD BEZ GPS','action()','cta')}
+ <div class="row">${btn('Změnit disk','choose()')+btn('DO KOŠE','basket()')}</div></footer>
+ <div class="row">${btn('Ručně','manual()')+btn('OB +1','r.pen++;r.score=null;update()')+btn('Opravit','edit()')}</div>
+ ${last?.b&&!r.pending?btn('Přeměřit místo odhozu','locate(startShot)'):''}`)+
+ (r.done?btn('Opravit · '+esc(p.name),'edit()'):'')+
+ `<details><summary>GPS, kalibrace a kolo</summary><label><input type="checkbox" ${D.slow?'checked':''} onchange="D.slow=this.checked;save()">Přesnější měření</label>`+btn('Zjistit polohu telefonu','locate(game)')+btn('Kalibrace jamky','calibrate()')+btn('Přeskočit jamku','advance(true)')+btn('Ukončit kolo','finish(true)')+'</details>'+btn('Uložit a odejít','home()'))
+}
+function switchNext(){g.active=h.rows.findIndex(x=>!x.done);update()}
+function advance(skip=false){
+ if(skip&&!confirm('Přeskočit? Nedokončené výsledky se nezapočtou.'))return
+ if(g.holes.length>=parks[g.course].holes.length)return finish()
+ next(h.n%parks[g.course].holes.length+1)
+}
+function finish(ask=false){
+ if(ask&&!confirm('Ukončit kolo a uložit do historie?'))return
+ D.history.unshift(g);D.game=null;save();report(0)
+}
+function gpsLabel(x){return x?['🟢','🟠','🔴'][x.acc<=5?0:x.acc<=10?1:2]+' GPS ±'+Math.ceil(x.acc)+' m':'GPS —'}
+function locate(fn){
+ popup('<h3 id="fix">Měřím GPS…</h3>Chvíli stůj na místě.')
+ dlg.onclose=()=>cancel?.()
+ cancel=measure(D.slow,acc=>q('#fix').textContent=gpsLabel({acc}),x=>{
+ dlg.close();phone=x
+ if(x.acc>10&&!confirm(gpsLabel(x)+' · Použít nepřesný bod?'))return
+ fn(x)
+ },err=>{dlg.close();alert(err)})
+}
+function action(){
+ if(r.pending)return locate(b=>record(b))
+ if(!p.gps)return record(null)
+ let a=r.shots.at(-1)?.b
+ if(a)startShot(a);else locate(startShot)
+}
+function startShot(a){r.pending={a,time:Date.now(),id:uid(),tee:!r.shots.length&&!r.pen};update()}
+function record(b,m=null,done=false){
+ let a=r.pending?.a||r.shots.at(-1)?.b||null
+ r.shots.push({id:uid(),time:Date.now(),...r.pending,a,b,m:b?dist(a,b):m,disk:p.disk,diskId:discs.find(x=>x.name===p.disk)?.id??null,type:r.type,edited:m!==null})
+ r.pending=null;r.score=null;r.done=done;r.type=b&&dist(b,h.basket)<=10?'Putt':'Příhoz'
+ complete()
+}
+function complete(){if(r.done&&h.rows.some(x=>!x.done))switchNext();else update()}
+function manual(done=false){
+ let t=prompt('Délka v metrech (prázdné = bez měření)','')
+ if(t===null)return
+ let n=t.trim()?Number(t.replace(',','.')):null
+ if(n!==null&&(!Number.isFinite(n)||n<0||n>1500))return alert('Zadej 0 až 1500 metrů.')
+ record(null,n,done)
+}
+function basket(){
+ popup('<h3>Do koše · '+esc(p.name)+'</h3>'+
+ (!r.pending&&r.shots.length?btn('Poslední hod už je v koši · +0','r.done=true;complete()','cta'):'')+
+ btn('Zapsat závěrečný hod · +1','record(null,null,true)')+btn('Zadat délku · +1','manual(true)')+(r.pending?btn('Změřit dopad u koše · +1','dlg.close();setTimeout(()=>locate(b=>record(b,null,true)),100)'):''))
+}
+function edit(){
+ popup('<h3>'+esc(p.name)+'</h3>'+
+ (r.pending?btn('Zrušit odhoz','r.pending=null;update()'):r.shots.length?btn('Vrátit poslední hod','undo()')+btn('Opravit délku','correct()'):'')+
+ (r.done?btn('Znovu otevřít jamku','r.done=false;r.score=null;update()'):'')+
+ btn('Tresty · '+r.pen,'adjust(false)')+btn('Celkové skóre · '+count(r),'adjust(true)'))
+}
+function adjust(score){
+ let v=prompt(score?'Celkový počet včetně trestů':'Počet trestných hodů',score?count(r):r.pen)
+ if(v===null||!/^\d{1,3}$/.test(v)||score&&+v<1)return
+ if(score)r.score=+v;else{r.pen=+v;r.score=null}
+ update()
+}
+function correct(){
+ let s=r.shots.at(-1),v=prompt('Délka v metrech',s.m??'')
+ if(v===null||!v.trim())return
+ let m=Number(v.replace(',','.'));if(!(m>=0&&m<=1500))return
+ s.m=m;s.edited=true;update()
+}
+function undo(){let s=r.shots.pop();r.type=s.type;r.done=false;r.score=null;if(s.a)r.pending={a:s.a,tee:s.tee,id:s.id,time:s.time};update()}
+function icon(d){return d?`<i style="background:${/^#[a-f0-9]{6}$/i.test(d.color)?d.color:'#888'}"></i>`:''}
+function choose(){popup(join(discs.map((d,i)=>btn(icon(d)+' '+esc(d.name)+'<br><small>'+esc([d.speed,d.glide,d.turn,d.fade].join(' · '))+'</small>','pick('+i+')')))+btn('Bez disku','pick(-1)'))}
+function pick(i){p.disk=discs[i]?.name||'';let profile=D.profiles.find(x=>x.id===p.id);if(profile)profile.disk=p.disk;update()}
+function detail(s,l){
+ let before=dist(s.a,l.basket),after=dist(s.b,l.basket)
+ return met(s.m)+(s.edited?' ručně':'')+(s.a&&s.b?' · ke koši '+met(before)+' → '+met(after)+' · přiblížení '+met(before-after)+' · GPS ±'+Math.ceil(s.a.acc)+' / ±'+Math.ceil(s.b.acc)+' m'+(s.m<=s.a.acc+s.b.acc?' · chyba může převýšit hod':''):'')
+}
+function scoreLabel(x,l){
+ if(!x.done)return '—'
+ let n=count(x),d=n-l.par
+ return n+' · '+(n===1?'Ace':({'-2':'Eagle','-1':'Birdie',0:'Par',1:'Bogey',2:'Double bogey'})[d]||rel(d))+' ('+rel(d)+')'
+}
+function totals(z,i){
+ let ls=z.holes.filter(l=>l.rows[i].done)
+ return sum(ls.map(l=>count(l.rows[i])))+' ('+rel(sum(ls.map(l=>count(l.rows[i])-l.par)))+')'
+}
+function longest(shots){let ms=shots.map(s=>s.m).filter(Number.isFinite);return ms.length?met(Math.max(...ms)):'—'}
+function summary(z,l){return '<section>'+join(l.rows.map((x,i)=>`<p><b style="border-left:6px solid ${colors[i]};padding-left:6px">${esc(z.players[i].name)}</b> · ${scoreLabel(x,l)} · Σ ${totals(z,i)}</p>`))+'Maximum · '+longest(l.rows.flatMap(x=>x.shots))+'</section>'}
+function bag(){showPage('<h2>Moje disky</h2>Statistiky PLAY · přímé vzdálenosti'+stats(rounds(),discs)+btn('Zpět','home()'))}
+function report(i){
+ const z=D.history[i]
+ showPage('<h2>'+parks[z.course].name+'</h2>Skóre za dokončené jamky'+join(z.players.map((x,j)=>{
+ let rows=z.holes.map(l=>l.rows[j]),ss=rows.flatMap(y=>y.shots),full=ss.filter(s=>s.type==='Odhoz'&&s.m!=null)
+ return `<section><b>${esc(x.name)} · ${totals(z,j)}</b><br>Hody ${ss.length} · tresty ${sum(rows.map(y=>y.pen))} · max ${longest(ss)}<br>Průměr odhozů ${met(full.length?sum(full.map(s=>s.m))/full.length:null)}</section>`
+ }))+join(z.holes.map(l=>`<details><summary>Jamka ${l.n} · Par ${l.par}</summary>${summary(z,l)}${mapView(l,null,0)}${join(l.rows.map((x,j)=>'<section>'+esc(z.players[j].name)+' · tresty '+x.pen+join(x.shots.map((s,k)=>'<p>'+(k+1)+'. '+esc(s.disk)+' '+esc(s.type)+' · '+detail(s,l)+'</p>'))+'</section>'))}</details>`))+'<h3>Disky v kole</h3>'+stats([z],[])+btn('Historie','historyView()'))
+}
+function historyView(){
+ showPage('<h2>Historie her</h2>'+ (join(D.history.map((z,i)=>btn(parks[z.course].name+' · '+new Date(z.date).toLocaleString('cs-CZ'),'report('+i+')')))||'<p>Zatím bez dokončené hry.</p>')+
+ '<section>Záloha zahrnuje jména i GPS body. Přenos mezi telefony je ruční.</section><div class="row">'+btn('Export JSON','backup()')+btn('CSV','exportCSV(rounds())')+'</div><label>Import JSON<input type="file" accept=".json" onchange="restore(this.files[0])"></label>'+btn('Zpět','home()'))
+}
+function download(name,t,mime){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function backup(){download('DiscGolf_PLAY.json',JSON.stringify(D),'application/json')}
+async function restore(file){
+ if(!file)return
+ try{
+ let d=JSON.parse(await file.text(),(k,v)=>{if(typeof v==='string'&&/[<>]/.test(v)&&!['name','disk'].includes(k))throw Error();return v})
+ if(!Array.isArray(d.history)||d.history.some(z=>!z)||d.version!==1||!Array.isArray(d.profiles)||!Object.hasOwn(parks,d.last)||!d.approved||!Array.isArray(d.history))throw Error()
+ for(let z of [...d.history,...(d.game?[d.game]:[])]){
+ if(!Object.hasOwn(parks,z.course)||!z.holes.length||!(z.players.length>=1&&z.players.length<=5)||!Number.isInteger(z.active)||!z.players[z.active])throw Error()
+ for(let l of z.holes){
+ if(!l.tee||!l.basket||!Number.isInteger(l.n)||!parks[z.course].holes[l.n-1]||!Number.isFinite(l.par)||l.rows.length!==z.players.length)throw Error()
+ for(let x of l.rows){
+ if(!Array.isArray(x.shots)||!Number.isInteger(x.pen)||x.score!=null&&!Number.isInteger(x.score)||!Array.isArray(x.shots))throw Error()
+ for(let s of x.shots)if(s.m!==null&&!Number.isFinite(s.m))throw Error()
+ }
+ mapView(l,null,0);summary(z,l)
+ }
+ stats([z],[])
+ }
+ if(!confirm('Nahradit místní data PLAY touto zálohou? Původní stav se uloží jako záloha.'))return
+ let t=db.transaction('data','readwrite');t.objectStore('data').put(D,'beforePlayImport')
+ t.oncomplete=()=>{d.rev=D.rev;D=d;save();home()}
+ }catch{alert('Neplatná záloha PLAY.')}
+}
+function estimate(k){
+ let orig=parks[g.course].holes[h.n-1][k],list=[]
+ for(let z of rounds().filter(z=>z.course===g.course)){
+ let l=z.holes.find(l=>l.n===h.n);if(!l)continue
+ let samples=k==='tee'?l.rows.map(x=>x.shots[0]||x.pending).filter(s=>s?.tee).map(s=>s.a):[l.measured]
+ let best=samples.filter(x=>x&&x.acc<=8&&dist(orig,x)<60).sort((a,b)=>a.acc-b.acc)[0]
+ if(best)list.push(best)
+ }
+ let center=list.slice().sort((a,b)=>sum(list.map(x=>dist(x,a)))-sum(list.map(x=>dist(x,b))))[0]
+ list=list.filter(x=>dist(x,center)<=12)
+ const w=x=>1/Math.max(2,x.acc)**2,avg=f=>sum(list.map(x=>x[f]*w(x)))/sum(list.map(w))
+ return {n:list.length,orig,point:list.length?{lat:avg('lat'),lon:avg('lon')}:null}
+}
+function calibrate(){
+ const fmt=x=>x?[x.lat,x.lon].map(n=>Number(n).toFixed(6)).join(', '):'—'
+ popup('<h3>Kalibrace · '+h.n+'</h3>'+join(['tee','basket'].map((k,i)=>{
+ let e=estimate(k),key=g.course+'-'+h.n+'-'+k
+ return `<section><b>${i?'Koš':'Odhoziště'}</b><br>Plán ${fmt(e.orig)}<br>Návrh ${fmt(e.point)}<br>Schváleno ${fmt(D.approved[key])}<br>Kvalitní kola ${e.n} · důvěra ${e.n<3?'nízká':e.n<6?'střední':'vyšší'}${e.n>=3?btn('Použít od příští hry','approve('+i+')'):''}</section>`
+ }))+'Nejvýše jeden bod na kolo.'+btn('Stojím přímo u koše · změřit','dlg.close();setTimeout(()=>locate(x=>{h.measured={...x,id:uid()};save();calibrate()}),100)'))
+}
+function approve(i){let k=i?'basket':'tee';D.approved[g.course+'-'+h.n+'-'+k]=estimate(k).point;save();calibrate()}
+
+</script></html>
