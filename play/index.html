@@ -1,4 +1,4 @@
-<!doctype html><html lang="cs"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>DiscGolf PLAY 2.2</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#10382d">
+<!doctype html><html lang="cs"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>DiscGolf PLAY 2.3</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#10382d">
 <style>
 *{box-sizing:border-box}body{--paper:#eef3eb;--ink:#10382d;--card:white;background:var(--paper);color:var(--ink);font:16px/1.4 system-ui;margin:auto;max-width:560px;padding:12px 14px calc(24px + env(safe-area-inset-bottom))}body.dark{--paper:#09271f;--ink:#f3fff2;--card:#1c4037}
 button,select,input,a,summary{font:inherit;font-weight:650;color:inherit;background:var(--card);border:0;border-radius:15px;min-height:50px;padding:12px;margin:4px 0;width:100%;display:block;cursor:pointer;text-align:center;text-decoration:none;touch-action:manipulation}button:active{transform:scale(.98)}input[type=checkbox]{width:22px;min-height:22px;accent-color:#28784c}label,.row,header{display:flex;align-items:center;gap:6px}label>*{min-width:0}.row>*{flex:1;min-width:0;overflow-wrap:anywhere}header{justify-content:space-between;font-weight:900}header button{width:auto;background:none;padding:6px}header b{font-style:italic;letter-spacing:-1px;font-size:21px}.cta{background:#c2f450;color:#102c21;font-weight:900;min-height:65px;font-size:19px}.hero{background:#10382d;color:white;padding:25px;border-radius:25px;margin:16px 0;overflow:hidden}.hero strong{font:italic 1000 68px/1 system-ui;letter-spacing:-5px;color:#c2f450}h2,h3,p{margin:8px 0}small{font-size:13px;font-weight:550}section{padding:13px;background:var(--card);border-radius:18px;margin:8px 0;overflow-wrap:anywhere}.tabs button{padding:7px 2px;font-size:14px;border-bottom:5px solid var(--c)}.tabs b{display:block;font-size:21px}.on{outline:3px solid var(--ink)}.big{font-size:42px;font-weight:900;letter-spacing:-2px;line-height:1.15}footer{position:sticky;bottom:0;padding:5px 0 env(safe-area-inset-bottom);background:var(--paper)}i{display:inline-block;width:29px;height:29px;border:3px double #0004;border-radius:50%;vertical-align:middle;box-shadow:inset 2px 3px 6px #fff9,inset -2px -3px 5px #0003}dialog{border:none;border-radius:22px;background:var(--paper);color:var(--ink);width:min(94%,500px)}dialog::backdrop{background:#001d18bb}summary{text-align:left}table{width:100%;font-size:13px}#msg{color:#fff;background:#98430b;border-radius:12px}#msg:not(:empty){padding:10px}svg{display:block;max-width:100%}
@@ -15,7 +15,7 @@ button,select,input,a,summary{font:inherit;font-weight:650;color:inherit;backgro
 .tag22 span{position:absolute;white-space:nowrap;transform:translate(-50%,-50%);padding:3px 6px;border-radius:12px;color:white;font:800 12px system-ui;text-shadow:0 1px 3px #000;box-shadow:0 0 0 1px white}
 .bar22{display:flex;gap:4px}.bar22>*{min-width:0;flex:1;font-size:13px;padding:4px;min-height:40px;background:var(--paper)}.bar22 button[aria-label]{flex:0 0 44px;font-size:23px}
 #wideAction{display:none}.wideMap #field22{overflow:auto}.wideMap #status22 button{min-height:32px;padding:3px}.wideMap{overflow:hidden}.wideMap #field22{position:fixed;inset:0;z-index:5000;margin:0;padding:calc(6px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;border-radius:0}.wideMap #surface22{flex:1;min-height:90px}.wideMap #wideAction{display:block}
-</style><header><button onclick="home()"><b>DiscGolf PLAY</b> 2.2</button><button onclick="document.body.classList.toggle('dark');localStorage.playDark=+document.body.classList.contains('dark')" aria-label="Změnit motiv">◐</button></header><div id="msg" role="status"></div><main>Načítám hřiště…</main><dialog></dialog><script>
+</style><header><button onclick="home()"><b>DiscGolf PLAY</b> 2.3</button><button onclick="document.body.classList.toggle('dark');localStorage.playDark=+document.body.classList.contains('dark')" aria-label="Změnit motiv">◐</button></header><div id="account23"></div><div id="msg" role="status"></div><main>Načítám hřiště…</main><dialog></dialog><script>
 // Jednorázové měření ve stoje, s paralelním prvním fixem pro Safari/iOS.
 const iosDevice=()=>/iPhone|iPad|iPod/.test(navigator.userAgent||'')||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
 function gpsError(code){
@@ -41,13 +41,13 @@ function measure(slow, progress, success, error) {
   const near=samples.filter(p=>gap(center.p,p)<=Math.max(6,2.5*center.r)),best=Math.min(...near.map(p=>p.acc));
   let lat=0,lon=0,weight=0,acc=0;
   for(const p of near){if(p.acc>2*best)continue;const w=1/Math.max(2,p.acc)**2;lat+=w*p.lat;lon+=w*p.lon;acc+=w*p.acc;weight+=w;}
-  cancel();success({lat:lat/weight,lon:lon/weight,acc:Math.max(acc/weight,center.r),time:Math.max(...near.map(p=>p.time))});
+  cancel();success({...(Number.isFinite(center.p.alt)?{alt:center.p.alt,altAcc:center.p.altAcc??null}:{}),lat:lat/weight,lon:lon/weight,acc:Math.max(acc/weight,center.r),time:Math.max(...near.map(p=>p.time))});
  }
  function sample(v){
   if(stopped)return;
   const c=v.coords,t=v.timestamp,{latitude:lat,longitude:lon,accuracy:acc}=c;
   if(![lat,lon,acc,t].every(Number.isFinite)||Math.abs(lat)>90||Math.abs(lon)>180||acc<=0||t<start-2000||t>Date.now()+5000||samples.some(p=>p.time===t))return;
-  samples.push({lat,lon,acc,time:t});if(samples.length>30)samples.shift();progress(acc);
+  samples.push({lat,lon,acc,time:t,alt:c.altitude,altAcc:c.altitudeAccuracy});if(samples.length>30)samples.shift();progress(acc);
   if(samples.length>=(slow?5:3)&&acc<=(slow?5:10)&&!settle)settle=setTimeout(finish,Math.max(0,start+(slow?5000:1500)-Date.now()));
  }
  function bad(e){if(stopped)return;lastError=e.code;if(e.code===1)fail(1);}
@@ -129,7 +129,7 @@ function* playRows(rounds) {
 }
 
 function stats(rounds,discs) {
-  const groups = new Map(discs.map(d=>[d.name,{d,shots:[]}]));
+  const groups = new Map(discs.map(d=>[d.id??d.name,{d,name:d.name,shots:[]}]));
   const group = (list,key)=>{
     const map=new Map();
     for(const x of list){
@@ -141,8 +141,8 @@ function stats(rounds,discs) {
   };
   for (const [r,h,p,row] of playRows(rounds)) for(const shot of row.shots){
     const name=shot.disk||'Bez disku';
-    if(!groups.has(name))groups.set(name,{shots:[]});
-    groups.get(name).shots.push({name:p.name,m:shot.m,type:shot.type||'Neurčeno'});
+    const id=shot.diskId??name; if(!groups.has(id))groups.set(id,{name,shots:[]});
+    groups.get(id).shots.push({name:p.name+' · '+String(p.id).slice(-6),m:shot.m,type:shot.type||'Neurčeno'});
   }
   function metrics(list) {
     const ms=list.map(x=>x.m).filter(Number.isFinite).sort((a,b)=>a-b);
@@ -155,9 +155,9 @@ function stats(rounds,discs) {
     return list.length+'× · změřeno '+ms.length+'<br>Průměr '+f(ms.reduce((a,b)=>a+b,0)/ms.length)+' m · medián '+q(.5)+' m<br>Max '+q(1)+' m'+(ms.length>3?' · středních 50 % '+q(.25)+'–'+q(.75)+' m':'');
   }
   const byType=list=>Array.from(group(list,x=>x.type),([key,items])=>'<p><b>'+esc(key)+'</b> · '+metrics(items)+'</p>').join('');
-  return Array.from(groups,([name,{d,shots}])=>{
+  return Array.from(groups,([id,{name,d,shots}])=>{
     const color=/^#[a-f0-9]{6}$/i.test(d?.color)?d.color:'#888';
-    return '<details><summary><span style="color:'+color+'">●</span> '+esc(name)+' · '+shots.length+'×</summary>'+
+    return '<details><summary><span style="color:'+color+'">●</span> '+esc(name)+(id===name?'':' · '+esc(String(id).slice(-6)))+' · '+shots.length+'×</summary>'+
       (d?'<p>'+esc([d.type,d.speed,d.glide,d.turn,d.fade].join(' · '))+'</p>':'')+
       (shots.length?byType(shots)+Array.from(group(shots,x=>x.name),([key,items])=>'<details><summary>'+esc(key)+' · '+items.length+'×</summary>'+byType(items)+'</details>').join(''):'Zatím bez hodů')+'</details>';
   }).join('');
@@ -1477,7 +1477,7 @@ function teamSetup(host,code='',invite=''){
  q('#park').hidden=q('#start').hidden=true
  q('#park').style.display=q('#start').style.display='none'
  q('h2').insertAdjacentHTML('afterend',`<input id="joinCode" inputmode="numeric" placeholder="Kód hry · 6 číslic" maxlength="6" value="${esc(code)}">`)
- q('.player input').value=''
+ if(!q('.player select').value)q('.player input').value=''
  }
  q('#count').options[0].textContent='Na telefonu · 1'
  q('#count').parentNode.insertAdjacentHTML('beforebegin','<small>Kolik hráčů budeš zapisovat na tomto telefonu?</small>')
@@ -1509,7 +1509,7 @@ async function connectParty(players){
  if(result.waiting||result.ended)throw Error('Připojení vypršelo.')
  const id=uid();
  (practice?sessionStorage:localStorage).setItem('dgplay2:'+id,f.token)
- g=D.game={id,date:Date.now(),course:D.last=result.course,players,holes:[],team:{code:result.code,host,slot:result.slot,id:result.id,seq:0}}
+ g=D.game={id,device23:localStorage.device23??=uid(),date:Date.now(),course:D.last=result.course,players,holes:[],team:{code:result.code,host,slot:result.slot,id:result.id,seq:0}}
  forming=null;party=result;lastSync=Date.now();netError=''
  next(result.first)
  if(host)invitePanel()
@@ -1839,7 +1839,302 @@ if(typeof window!=='undefined'){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopFollow();if(autoMap==='me')autoMap=false}else refresh22()})
 }
 
-</script><script>
+</script><script>if(typeof window!=="undefined"){
+// Shared private ledger. Loaded by PLAY and Caddie, never by course-data frames.
+;(function(){
+'use strict'
+if(window.Cloud)return
+const sandbox=window.parent!==window||location.hash==='#playData'||new URL(location.href).searchParams.get('test')==='1'
+if(sandbox){
+ window.Cloud={ready:Promise.resolve(),open(){alert('Ve zkušebním režimu je cloud vypnutý.')},user:()=>null,on:()=>()=>{},rows:()=>[],status:()=>'Pouze místní profil',sync:async()=>false,put:async()=>false,info:()=>({}),confirmed:()=>false};return
+}
+const base='https://pigzvsfybehlwiklvcim.supabase.co',apikey='sb_publishable_iPZ6GDODzo4KDW4HlSMqcQ_X9wJ16RC'
+const ns='disc-caddie6:'+location.pathname.replace(/(?:play\/)?(?:index\.html)?$/,''), sessionKey=ns+'auth'
+const listeners=new Set(),key=d=>d.kind+':'+d.id,valid=d=>d&&typeof d.id==='string'&&d.id.length>0&&d.id.length<=200&&['throw','profile','round','disc'].includes(d.kind)
+const clone=x=>structuredClone(x)
+let store,session,cache=new Map(),cursor=0,last=0,busy=false,error='',timer,delay=1500,dialog,hydrated=false
+const user=()=>session?.user?.id||null
+const sessionRead=()=>{try{return JSON.parse(localStorage.getItem(sessionKey))}catch{return null}}
+const rows=()=>Array.from(cache.values(),x=>clone(x.doc))
+const confirmed=(kind,id)=>{const a=cache.get(kind+':'+id);return !!a?.rev&&!a.dirty&&!a.other}
+function info(){
+ let pending=0,conflicts=0,local=0,confirmed=0
+ for(const x of cache.values()){
+  if(x.other)conflicts++;else if(x.dirty)pending++
+  if(x.doc.kind==='throw'&&!x.doc.deleted&&!x.doc.pending){local++;if(!x.dirty&&!x.other&&x.rev)confirmed++}
+ }
+ return {pending,conflicts,confirmed,last,local,error}
+}
+function status(){
+ if(!user())return 'Pouze místní profil'
+ const a=info()
+ return a.conflicts?'Konflikty · '+a.conflicts:busy?'Synchronizuji…':error?'Chyba synchronizace':a.pending?'Čeká na odeslání · '+a.pending:!navigator.onLine?'Offline':!last?'Čekám na připojení':'Synchronizováno'
+}
+function notify(){
+ if(dialog?.open&&dialog.dataset.owner!==(user()||''))dialog.close()
+ if(dialog?.open)summary()
+ for(const f of listeners)try{f()}catch(e){console.warn('Chyba aktualizace profilu',e.name)}
+}
+function storageError(){error='Nelze uložit cloudovou frontu. Zkontroluj místo v zařízení a exportuj místní data.';notify();return false}
+function openDB(){return new Promise((ok,no)=>{
+ const req=indexedDB.open(ns+'queue',1)
+ req.onupgradeneeded=()=>{req.result.createObjectStore('records');req.result.createObjectStore('meta')}
+ req.onsuccess=()=>{store=req.result;store.onversionchange=()=>store.close();ok()}
+ req.onerror=()=>no(req.error)
+})}
+function readAll(u){return new Promise((ok,no)=>{
+ const t=store.transaction(['records','meta']),a=t.objectStore('records').getAll(IDBKeyRange.bound([u],[u,[]],true,true)),m=t.objectStore('meta').get(u)
+ t.oncomplete=()=>{if(user()===u){cache=new Map(a.result.map(x=>[key(x.doc),x]));cursor=m.result?.cursor||0;last=m.result?.last||0;hydrated=true}ok()}
+ t.onabort=()=>no(t.error)
+})}
+// Atomic per-record read/modify/write. Late network acknowledgements never replace newer local edits.
+function edit(u,actions,meta){
+ return new Promise((ok,no)=>{
+  const t=store.transaction(['records','meta'],'readwrite'),os=t.objectStore('records'),changes=new Map()
+  t.onabort=()=>no(t.error)
+  t.oncomplete=()=>{
+   if(user()===u){for(const [k,v] of changes)cache.set(k,v);if(meta){cursor=meta.cursor;last=meta.last}}
+   ok()
+  }
+  for(const [k,fn] of actions){
+   const req=os.get([u,k])
+   req.onsuccess=()=>{const v=fn(req.result);if(v){os.put(v,[u,k]);changes.set(k,v)}}
+  }
+  if(meta)t.objectStore('meta').put(meta,u)
+ })
+}
+function plan(ms){clearTimeout(timer);if(user())timer=setTimeout(sync,ms)}
+const same=(a,b)=>a===b||!!(a&&b&&typeof a==='object'&&typeof b==='object'&&Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k])))
+async function put(list,u=user()){
+ if(!u||!Array.isArray(list)||!list.every(valid))return false
+ try{
+  const snapshot=JSON.parse(JSON.stringify(list)),actions=new Map()
+  await ready
+  if(user()!==u||!hydrated||sessionRead()?.user?.id!==u)return false
+  for(const doc of snapshot){
+   const k=key(doc),seen=cache.get(k)
+   if(same(seen?.doc,doc))continue
+   actions.set(k,prev=>{
+    if(same(prev?.doc,doc))return prev
+    if(prev&&prev.rev!==(seen?.rev||0)&&!same(prev.doc,seen?.doc))return {...prev,other:prev.doc,doc,dirty:true}
+    return {doc,rev:prev?.rev||0,dirty:true,other:prev?.other||null}
+   })
+  }
+  if(actions.size){await edit(u,actions);plan(600);notify()}
+  return true
+ }catch{return storageError()}
+}
+async function request(path,data,token){
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),22000)
+ try{
+  const r=await fetch(base+path,{method:'POST',cache:'no-store',referrerPolicy:'no-referrer',headers:{apikey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data),signal:ctrl.signal})
+  if(!r.ok){const e=new Error('request');e.code=r.status;throw e}
+  return r.status===204?{}:await r.json()
+ }finally{clearTimeout(timeout)}
+}
+function remember(s){
+ if(!s?.user?.id||!s.access_token||!s.refresh_token)throw Error('session')
+ const data={user:{id:s.user.id,email:s.user.email,created_at:s.user.created_at},access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Date.now()/1000+s.expires_in}
+ localStorage.setItem(sessionKey,JSON.stringify(data));return data
+}
+async function tokenFor(u,force=false){
+ const current=sessionRead()
+ if(!current||current.user.id!==u)throw Error('account')
+ if(!force&&current.expires_at>Date.now()/1000+90)return current.access_token
+ const fresh=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:current.refresh_token})
+ if(fresh.user.id!==u||sessionRead()?.refresh_token!==current.refresh_token||user()!==u)throw Error('account')
+ session=remember(fresh);return session.access_token
+}
+async function exchange(u){
+ if(!hydrated||u!==user())return false
+ const waiting=[]
+ for(const item of cache.values())if(item.dirty&&!item.other){
+  const row={base:item.rev,doc:item.doc}
+  waiting.push(row)
+  if(waiting.length>=50||JSON.stringify(waiting).length>145000)break
+ }
+ const send=async force=>request('/rest/v1/rpc/dc_sync6',{batch:waiting,since_rev:cursor},await tokenFor(u,force))
+ let out
+ try{out=await send(false)}catch(e){if(e.code!==401)throw e;out=await send(true)}
+ if(user()!==u||out.owner!==u||sessionRead()?.user?.id!==u||out.acks.length!==waiting.length)throw Error('account')
+ const actions=new Map()
+ for(const [i,{doc}] of waiting.entries()){
+  const ack=out.acks[i]
+  actions.set(key(doc),x=>{
+   if(!x||x.rev>ack.rev)return x
+   return ack.ok?{...x,rev:ack.rev,dirty:!same(x.doc,doc),other:null}:{...x,rev:ack.rev,dirty:true,other:ack.other}
+  })
+ }
+ let next=cursor
+ for(const {doc,rev} of out.changes){
+  if(!valid(doc)||!(rev>next))throw Error('invalid')
+  next=rev
+  const k=key(doc),before=actions.get(k)
+  actions.set(k,old=>{
+   const x=before?before(old):old
+   if(x&&x.rev>=rev)return x
+   if(x?.dirty&&!same(x.doc,doc))return {...x,other:doc,rev}
+   return {doc,rev,dirty:false}
+  })
+ }
+ if(next<out.high&&!out.changes.length)throw Error('incomplete')
+ await edit(u,actions,{cursor:next,last:next===out.high?Date.now():last})
+ return next<out.high||[...cache.values()].some(x=>x.dirty&&!x.other)
+}
+let running=null
+async function sync(){
+ await ready
+ const u=user()
+ if(!u||!hydrated||!navigator.onLine)return false
+ if(running){await running;if(user()!==u)return false;if(!info().pending)return !error&&!info().conflicts}
+ const run=async()=>{
+  if(user()!==u||sessionRead()?.user?.id!==u)return false
+  busy=true;notify()
+  try{
+   await readAll(u)
+   let more=true
+   for(let i=0;i<20&&more&&u===user();i++)more=await exchange(u)
+   if(user()!==u)return false
+   error='';delay=1500;if(more)plan(350)
+   return !more&&!info().conflicts
+  }catch(e){
+   if(user()===u){
+    error=e.code===401||e.code===400?'Ověř přihlášení a dostupnost databáze. Fronta zůstává uložena.':'Server není dostupný. Změny zůstanou v zařízení.'
+    plan(delay);delay=Math.min(120000,delay*2)
+   }
+   return false
+  }finally{busy=false;notify()}
+ }
+ running=navigator.locks?.request?navigator.locks.request(ns+'sync',run):run()
+ const job=running
+ try{return await job}finally{if(running===job)running=null}
+}
+async function changeUser(s){
+ session=s;cache.clear();cursor=last=0;hydrated=false;error='';clearTimeout(timer)
+ const u=user()
+ if(u)await readAll(u)
+ notify();if(u)plan(100)
+}
+const ready=openDB().then(()=>changeUser(sessionRead())).catch(storageError)
+function dataExport(){
+ if(!confirm('Soubor obsahuje soukromé GPS body a osobní údaje. Stáhnout zálohu?'))return
+ const a=document.createElement('a')
+ a.download='Caddie-6-'+new Date().toISOString().slice(0,10)+'.json'
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({owner:user(),records:[...cache.values()]})],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function summary(){
+ const stat=dialog.querySelector('[data-stat]')
+ if(!stat)return
+ const i=info()
+ stat.textContent=status()+'\n'+(i.error?i.error+'\n':'')+'Hody v tomto profilu '+i.local+' · potvrzeno '+i.confirmed+'\nČekající změny '+i.pending+' · konflikty '+i.conflicts+'\nPoslední spojení '+(last?new Date(last).toLocaleString('cs-CZ'):'—')
+ const target=dialog.querySelector('[data-conflicts]')
+ target.replaceChildren()
+ for(const [k,v] of cache)if(v.other){
+  const u=user(),item=document.createElement('details')
+  item.innerHTML='<summary>Porovnat konflikt</summary><pre></pre><button type="button">Použít místní</button><button type="button">Použít server</button>'
+  item.querySelector('pre').textContent='Zařízení\n'+JSON.stringify(v.doc,null,2)+'\nServer\n'+JSON.stringify(v.other,null,2)
+  item.querySelectorAll('button').forEach((b,j)=>b.onclick=async()=>{
+   if(u!==user()||!confirm('Nahradit druhou verzi? Předem lze stáhnout zálohu obou verzí.'))return
+   try{await edit(u,new Map([[k,x=>same(v,x)?{doc:j?v.other:v.doc,rev:v.rev,dirty:!j}:x]]));notify();sync()}catch{storageError()}
+  })
+  target.append(item)
+ }
+}
+async function open(){
+ await ready
+ if(!dialog){
+  dialog=document.createElement('dialog');dialog.id='dc6account'
+  document.body.append(dialog)
+ }
+ const u=user()
+ dialog.dataset.owner=u||''
+ dialog.innerHTML=`<style>
+ #dc6account{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:20px;border:0;border-radius:22px;width:min(94vw,435px);max-height:90vh;overflow:auto;background:#f2f6ec;color:#133b2e;font:15px/1.45 system-ui;text-align:left;overflow-wrap:anywhere}
+ #dc6account::backdrop{background:#031914bb}#dc6account h2{font:800 22px system-ui;margin:0 0 12px;color:inherit}
+ #dc6account :is(button,input,select){box-sizing:border-box;display:block;width:100%;height:auto;min-height:44px;background:white;border:1px solid #d5e0d6;border-radius:12px;padding:10px;font:600 16px system-ui;color:#133b2e;margin:5px 0;cursor:pointer}
+ #dc6account .prime{background:#174533;color:white}#dc6account label{display:block;color:inherit;margin:9px 0}
+ #dc6account pre,#dc6account [data-stat]{white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;background:#e1ebdf;padding:10px;border-radius:12px}
+ #dc6account output{display:block;color:#9a3115}#dc6account summary{cursor:pointer;background:transparent;color:inherit}
+ </style><h2>${u?'Můj účet':'Disc Caddie · účet'}</h2>${u?`
+ <strong data-email></strong><p data-stat role="status"></p><div data-conflicts></div>
+ <button class="prime" data-sync>Synchronizovat nyní</button><button data-export>Exportovat zálohu JSON</button>
+ <details><summary>Osobní profil</summary><form>
+ <label>Jméno<input name="display" maxlength="40" required></label><label>Přezdívka<input name="nickname" maxlength="30"></label>
+ <label>Avatar · emoji<input name="avatar" maxlength="8"></label><label>Barva<input type="color" name="color"></label>
+ <label>Dominantní ruka<select name="hand"><option value="">Neuvedena</option><option>Pravá</option><option>Levá</option></select></label>
+ <label>Preferovaný hod<select name="style"><option value="">Neuveden</option><option>Backhand</option><option>Forehand</option><option>Jiný</option></select></label>
+ <button class="prime">Uložit profil</button></form></details>
+ <p>Soukromá historie včetně GPS se ukládá do Supabase. Po odhlášení zůstanou místní data v tomto zařízení.</p>
+ <button data-out>Odhlásit se na zařízení</button>`:`
+ <p>Použij stejný účet v PLAY i na počítači. Starší hody propoj v PLAY na původním telefonu.</p>
+ <form><label>E-mail<input type="email" name="email" autocomplete="username" required></label>
+ <label>Heslo<input type="password" name="password" autocomplete="current-password" required></label>
+ <button class="prime" type="submit">Přihlásit se</button>
+ <button type="submit" value="new">Vytvořit účet</button></form>
+ <small>Nové heslo alespoň 10 znaků. Přihlášením umožníš ukládání osobních údajů a GPS bodů propojených hodů do Supabase.</small>`}
+ <output role="status"></output><button type="button" data-close>Zavřít</button>`
+ const find=s=>dialog.querySelector(s),f=find('form'),fields=f.elements,out=find('output')
+ find('[data-close]').onclick=()=>dialog.close()
+ dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren()}
+ if(u){
+  find('[data-email]').textContent=session.user.email
+  summary()
+  find('[data-sync]').onclick=sync;find('[data-export]').onclick=dataExport
+  find('[data-out]').onclick=async()=>{
+   if(user()!==u)return
+   if((info().pending||info().conflicts)&&!confirm('Některé změny čekají. Zůstanou v zařízení do dalšího přihlášení ke stejnému účtu. Odhlásit se?'))return
+   const old=sessionRead()
+   if(old?.user?.id===u)localStorage.removeItem(sessionKey)
+   await changeUser(null)
+   if(old?.user?.id===u)request('/auth/v1/logout?scope=local',{},old.access_token).catch(()=>{})
+  }
+  const profile=cache.get('profile:'+u)?.doc||{kind:'profile',id:u,created:session.user.created_at,color:'#1d8044'}
+  for(const name of ['display','nickname','avatar','color','hand','style'])fields.namedItem(name).value=profile[name==='display'?'name':name]||''
+  f.onsubmit=async e=>{
+   e.preventDefault()
+   if(user()!==u)return
+   const form=new FormData(f),data=Object.fromEntries(form);data.name=data.display.trim();delete data.display
+   if(!data.name){out.textContent='Vyplň jméno.';return}
+   const newest=cache.get('profile:'+u)?.doc
+   if(newest&&!same(profile,newest)){out.textContent='Profil byl mezitím změněn. Otevři účet znovu.';return}
+   out.textContent=await put([{...profile,...data,deleted:false}],u)?'Profil uložen v zařízení.':'Chyba uložení.'
+  }
+ }else{
+  f.onsubmit=async e=>{
+   e.preventDefault()
+   if(f.dataset.working)return
+   const signup=e.submitter?.value==='new',email=fields.namedItem('email').value.trim(),password=fields.namedItem('password').value
+   if(signup&&password.length<10){out.textContent='Heslo musí mít alespoň 10 znaků.';return}
+   if(!store){out.textContent='Místní úložiště není dostupné.';return}
+   f.dataset.working='yes';out.textContent='Připojuji…'
+   try{
+    const reply=await request(signup?'/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname):'/auth/v1/token?grant_type=password',{email,password})
+    fields.namedItem('password').value=''
+    if(!reply.access_token){out.textContent='Zkontroluj e-mail a případně potvrď registraci. Poté se přihlas heslem.';return}
+    if(!dialog.open||!f.isConnected||sessionRead())return
+    dialog.close()
+    await changeUser(remember(reply))
+    await sync()
+   }catch(err){
+    out.textContent=err.code===429?'Příliš mnoho pokusů. Zkus to později.':err.code?'Zkontroluj e-mail, heslo a potvrzení registrace.':'Připojení nebo úložiště není dostupné.'
+   }finally{delete f.dataset.working}
+  }
+ }
+ if(!dialog.open)dialog.showModal()
+}
+window.Cloud={ready,open,user,put,rows,sync,status,info,confirmed,on(fn){listeners.add(fn);return ()=>listeners.delete(fn)}}
+window.addEventListener('storage',e=>{if(e.key===sessionKey||e.key===null){
+ const s=sessionRead()
+ if((s?.user?.id||null)!==user())ready.then(()=>changeUser(s)).catch(storageError)
+ else session=s
+}})
+window.addEventListener('online',()=>plan(50))
+window.addEventListener('offline',notify)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)plan(50)})
+setInterval(()=>{if(!document.hidden&&navigator.onLine&&user()&&!busy)sync()},45000)
+})()
+
+}</script><script>
 const q=s=>document.querySelector(s),main=q('main'),dlg=q('dialog'),colors=['#129d87','#eb7629','#5284fb','#bd55c7','#dbad12'],parks={},uid=()=>crypto.randomUUID(),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),btn=(t,a,c='')=>`<button class="${c}" onclick="${a}">${t}</button>`,met=m=>m==null?'—':Math.round(m*10)/10+' m',sum=a=>a.reduce((x,y)=>x+y,0),join=a=>a.join(''),rounds=()=>[...D.history,...(D.game?[D.game]:[])],base=new URL('../',location.href)
 let D={version:1,history:[],profiles:[],approved:{},last:'ub'},db,g,h,r,p,phone,cancel,discs=[],savingError=false
 if(localStorage.playDark==='1')document.body.classList.add('dark')
@@ -1850,13 +2145,15 @@ function dist(a,b){
 }
 const practice=new URL(location.href).searchParams.get('test')==='1'
 if(practice)q('#msg').textContent='ZKUŠEBNÍ REŽIM · bez historie, kalibrace nebo sdílení do skutečných her'
-function save(){
+let saves23=0
+function save(skip23=false,after23){
  if(practice)return
  let t=db.transaction('data','readwrite'),o=t.objectStore('data'),req=o.get('play1'),old=D.rev||0
- D.rev=old+1
+ saves23++;D.rev=old+1
  const copy=structuredClone(D)
- req.onsuccess=()=>{if((req.result?.rev||0)!==old)t.abort();else o.put(copy,'play1')}
- t.onabort=()=>{savingError=true;q('#msg').textContent='Neuloženo. Zkontroluj místo nebo jiné otevřené okno. Exportuj JSON a obnov stránku.'}
+ req.onsuccess=()=>{if((req.result?.rev||0)!==old)t.abort();else {o.put(copy,'play1');if(!skip23&&typeof enqueue23==='function')enqueue23(o,req.result,copy)}}
+ t.oncomplete=()=>{saves23--;after23?.();if(typeof reconcile23==='function')reconcile23()}
+ t.onabort=()=>{saves23--;savingError=true;q('#msg').textContent='Neuloženo. Zkontroluj místo nebo jiné otevřené okno. Exportuj JSON a obnov stránku.'}
 }
 const openPlay=practice?{}:indexedDB.open('dg-'+base.pathname,1)
 openPlay.onupgradeneeded=()=>openPlay.result.createObjectStore('data')
@@ -1866,6 +2163,7 @@ openPlay.onsuccess=()=>{
  if(practice){loadPark();return}
  db.transaction('data').objectStore('data').get('play1').onsuccess=e=>{
  D=e.target.result||D
+ if(typeof reconcile23==='function')reconcile23()
  loadPark()
  }}
 navigator.serviceWorker?.register('../sw.js').catch(()=>{})
@@ -1889,10 +2187,10 @@ function loadPark(){
 }
 function receive52(data){
  let c=structuredClone(data);parks[c.id]=c
- for(let d of c.discs)if(!discs.some(x=>x.name===d.name))discs.push(d)
+ for(let d of c.discs)if(!discs.some(x=>d.id!=null?x.id===d.id:x.name===d.name))discs.push(d)
  frame.remove();loadPark()
 }
-setTimeout(()=>{if(Object.keys(parks).length<3)main.innerHTML='Hřiště se nenačetla. Otevři online aktuální verzi 5.2 s PLAY.'+btn('Zkusit znovu','location.reload()')},15000)
+setTimeout(()=>{if(Object.keys(parks).length<3)main.innerHTML='Hřiště se nenačetla. Otevři online aktuální verzi 6.0 s PLAY.'+btn('Zkusit znovu','location.reload()')},15000)
 function showPage(s){if(!s.includes('id="mapSlot"')&&typeof window!=='undefined')leaveMap();cancel?.();dlg.close();main.innerHTML=s;scrollTo(0,0)}
 function popup(s){dlg.innerHTML=s+btn('Zpět','dlg.close()');if(!dlg.open)dlg.showModal()}
 function home(){
@@ -1902,27 +2200,29 @@ function home(){
  showPage(`<div class="hero"><small>DISC GOLF　 /　 GPS</small><br><strong>PLAY</strong><svg viewBox="0 0 310 78"><path d="M-5 72 Q65 7 162 47 T330 12" stroke="#477661" stroke-width="32" fill="none"/><path d="M0 64 Q90 -24 269 28" stroke="#c2f450" stroke-width="2" fill="none" stroke-dasharray="6 5"/><ellipse cx="268" cy="27" rx="33" ry="7" fill="#c2f450" transform="rotate(12 268 27)"/></svg>${parks[D.game?.course||D.last].name} · ${D.game?D.game.players.length+' os. · jamka '+D.game.holes.at(-1).n:'1–5 hráčů'}</div>`+
  (D.game?btn('Pokračovat ve hře →','game()','cta'):btn('Nová hra →','setup()','cta'))+
  (D.game?(room()?'':btn('Nová hra','setup()')):(practice?'':btn('Vytvořit společnou hru','teamSetup(true)')+btn('Připojit se ke hře','teamSetup(false)'))+btn('Volné měření','freeSetup()')+btn('Hrát sólo · '+parks[D.last].name,'setup(true)'))+
- btn('GPS diagnostika','gpsDiagnostic()')+(practice?'<a href="./">Zpět do skutečné hry</a>':'<a href="?test=1">Zkušební režim (bez ukládání)</a>')+btn('Historie her','historyView()')+btn('Moje disky','bag()')+'<a href="../">← Disc Caddie 5.2</a><center><small id="off">Příprava offline…</small></center>')
+ btn('GPS diagnostika','gpsDiagnostic()')+(practice?'<a href="./">Zpět do skutečné hry</a>':'<a href="?test=1">Zkušební režim (bez ukládání)</a>')+btn('Historie her','historyView()')+btn('Moje disky','bag()')+'<a href="../">← Disc Caddie 6.0</a><center><small id="off">Příprava offline…</small></center>')
  navigator.serviceWorker?.ready.then(()=>{if(q('#off'))q('#off').textContent='Offline režim připraven · data v tomto zařízení'})
 }
 function freeSetup(){setup(false);if(q('#park')){q('#park').value='free';holes()}}
 function setup(quick=false){
  if(D.game&&!confirm('Uložit dosavadní kolo do historie a začít nové?'))return
- showPage(`<h2>Nová hra</h2><select id="park" onchange="holes()">${join(Object.values(parks).map(c=>`<option value="${c.id}" ${D.last===c.id?'selected':''}>${c.name}</option>`))}</select><div class="row"><select id="count" onchange="names()">${join(colors.map((_,i)=>`<option value="${i+1}">Hráči · ${i+1}</option>`))}</select><select id="start"></select></div><p>Jméno · GPS · uložit profil</p><datalist id="profiles">${join(D.profiles.map(x=>`<option value="${esc(x.name)}">`))}</datalist>${join(colors.map((c,i)=>`<label class="player"><i style="background:${c};flex:none"></i><input list="profiles" maxlength="24" value="${i?'':esc(D.profiles[0]?.name||'Ivo')}" placeholder="Hráč ${i+1}"><input type="checkbox" checked aria-label="GPS"><input type="checkbox" ${i?'':'checked'} aria-label="Uložit profil"></label>`))}`+btn('Začít kolo','begin()','cta')+btn('Zpět','home()'))
+ showPage(`<h2>Nová hra</h2><select id="park" onchange="holes()">${join(Object.values(parks).map(c=>`<option value="${c.id}" ${D.last===c.id?'selected':''}>${c.name}</option>`))}</select><div class="row"><select id="count" onchange="names()">${join(colors.map((_,i)=>`<option value="${i+1}">Hráči · ${i+1}</option>`))}</select><select id="start"></select></div><p>Jméno · GPS · uložit profil</p>${join(colors.map((c,i)=>`<div class="player" style="flex-wrap:wrap;gap:6px;align-items:center">${profileSelect23(i)}<i style="background:${c};flex:none"></i><input style="flex:1;min-width:0" oninput="this.parentNode.querySelector('select').value=''" maxlength="24" value="${i?'':esc(default23())}" placeholder="Hráč ${i+1}"><input type="checkbox" checked aria-label="GPS"><input type="checkbox" ${i?'':'checked'} aria-label="Uložit profil"></div>`))}`+btn('Začít kolo','begin()','cta')+btn('Zpět','home()'))
  holes();names();if(quick)begin()
 }
 function names(){document.querySelectorAll('.player').forEach((el,i)=>el.style.display=i<+q('#count').value?'flex':'none')}
 function holes(){q('#start').innerHTML=join(parks[q('#park').value].holes.map((_,i)=>`<option value="${i+1}">${q('#park').value==='free'?'Bez jamky':'Jamka '+(i+1)}</option>`))}
 function begin(){
- const players=Array.from(document.querySelectorAll('.player')).slice(0,+q('#count').value).map((el,i)=>{
- const [a,b,c]=el.querySelectorAll('input'),name=a.value.trim()||'Hráč '+(i+1),profile=D.profiles.find(x=>x.name===name)
- return {name,id:profile?.id||uid(),gps:b.checked,keep:c.checked,disk:profile?.disk||''}
+ const choices=Array.from(document.querySelectorAll('.player')).slice(0,+q('#count').value)
+ if(choices.some(el=>{const v=el.querySelector('select').value;return v.startsWith('me:')&&v!=='me:'+owner23()}))return alert('Účet se změnil. Otevři novou hru znovu.')
+ const players=choices.map((el,i)=>{
+ const [a,b,c]=el.querySelectorAll('input'),name=a.value.trim()||'Hráč '+(i+1),profile=selected23(el.querySelector('select').value)
+ return {name,id:profile?.id||uid(),owner23:profile?.owner23,gps:b.checked,keep:c.checked&&!profile?.owner23,disk:profile?.disk||'',diskId:profile?.diskId||null}
  })
- if(new Set(players.map(x=>x.name)).size!==players.length)return alert('Odliš jména hráčů.')
+ if(new Set(players.map(x=>x.id)).size!==players.length)return alert('Vyber různé profily.')
  for(let x of players)if(x.keep&&!D.profiles.some(y=>y.id===x.id))D.profiles.push({...x})
  if(forming)return connectParty(players)
  if(D.game)D.history.unshift(D.game)
- g=D.game={id:uid(),date:Date.now(),course:D.last=q('#park').value,players,holes:[]}
+ g=D.game={id:uid(),device23:practice?null:(localStorage.device23??=uid()),date:Date.now(),course:D.last=q('#park').value,players,holes:[]}
  next(+q('#start').value);if(g.course==='free'&&p.gps)focus22()
 }
 function next(n){
@@ -1933,10 +2233,10 @@ function update(){teamChanged();save();game()}
 const count=x=>x.score??(x.shots.length+x.pen),rel=n=>n>0?'+'+n:n===0?'E':n
 function game(){
  g=D.game;h=g.holes.at(-1);r=h.rows[g.active];p=g.players[g.active]
- let free=g.course==='free',last=r.shots.at(-1),a=r.pending?.a||last?.b,all=h.rows.every(x=>x.done),park=parks[g.course],d=discs.find(d=>d.name===p.disk)
+ let free=g.course==='free',last=r.shots.at(-1),a=r.pending?.a||last?.b,all=h.rows.every(x=>x.done),park=parks[g.course],d=selectedDisk23()
  showPage(`<small>${park.name} · Dohráno ${g.holes.filter(l=>l.rows.every(x=>x.done)).length}/${park.holes.length} · ${gpsLabel(phone)}</small>
  <div class="row"><div><b>${free?'Volné měření':'Jamka '+h.n+' · Par '+h.par}</b><br><small>${esc(p.name)} · ${count(r)} hodů</small></div><div style="text-align:right"><small>${free?'Poslední hod':a?'Ke koši':last?'Poloha neznámá':'Z odpaliště'} ≈</small><br><span class="big">${free?met(last?.m):last&&!a?'—':Math.round(dist(a||h.tee,h.basket))+' m'}</span></div></div>
- <div class="row tabs">${join(g.players.map((x,i)=>`<button class="${g.active===i?'on':''}" style="--c:${colors[(room()?.slot||0)+i]}" onclick="g.active=${i};update()">${esc(x.name)}<b>${count(h.rows[i])}${h.rows[i].pending?' •':h.rows[i].done?' ✓':''}</b></button>`))}</div>
+ <div class="row tabs">${join(g.players.map((x,i)=>`<button class="${g.active===i?'on':''}" style="--c:${colors[(room()?.slot||0)+i]}" onclick="g.active=${i};update()">${esc(x.name)} #${i+1}<b>${count(h.rows[i])}${h.rows[i].pending?' •':h.rows[i].done?' ✓':''}</b></button>`))}</div>
  <div id="mapSlot"></div>${room()?teamMarkup():""}
  <small>${last?'Poslední hod · '+detail(last,h):'Orientační mapa · GPS se zapne při měření'}</small>`+
  (all?summary(g,h)+btn(g.holes.length===park.holes.length?'Výsledky kola':'DALŠÍ JAMKA','advance()','cta'):r.done?btn('Další hráč','switchNext()','cta'):
@@ -1983,10 +2283,10 @@ function action(){
  let a=r.shots.at(-1)?.b
  if(g.course==='free'&&g.lock22)return startShot(g.lock22);if(a&&g.course!=='free')startShot(a);else locate(startShot)
 }
-function startShot(a){r.pending={a,diskAtStart:p.disk,time:Date.now(),id:uid(),tee:!r.shots.length&&!r.pen};update()}
+function startShot(a){r.pending={a,diskAtStart:p.disk,...shotDisk23(),type:r.type,time:Date.now(),id:uid(),tee:!r.shots.length&&!r.pen};update()}
 function record(b,m=null,done=false){
  let a=r.pending?.a||(g.course==='free'?null:r.shots.at(-1)?.b)||null
- r.shots.push({id:uid(),time:Date.now(),...r.pending,a,b,m:b?dist(a,b):m,disk:r.pending?.diskAtStart??p.disk,diskId:discs.find(x=>x.name===(r.pending?.diskAtStart??p.disk))?.id??null,type:r.type,edited:m!==null})
+ r.shots.push({id:uid(),time:Date.now(),...r.pending,a,b,m:b?dist(a,b):m,disk:r.pending?.diskAtStart??p.disk,...(r.pending?{}:shotDisk23()),type:r.type,edited:m!==null})
  r.pending=null;r.score=null;r.done=done;r.type=g.course==='free'?'Odhoz':b&&dist(b,h.basket)<=10?'Putt':'Příhoz'
  complete()
 }
@@ -2005,7 +2305,7 @@ function basket(){
 }
 function edit(){
  popup('<h3>'+esc(p.name)+'</h3>'+
- (r.pending?btn('Zrušit odhoz','r.pending=null;update()'):r.shots.length?btn('Vrátit poslední hod','undo()')+btn('Opravit délku','correct()'):'')+
+ (r.pending?btn('Zrušit odhoz','r.pending=null;update()'):r.shots.length?btn('Vrátit poslední hod','undo()')+btn('Opravit délku','correct()')+btn('Podrobnosti hodu','details23()'):'')+
  (r.done?btn('Znovu otevřít jamku','r.done=false;r.score=null;update()'):'')+
  btn('Tresty · '+r.pen,'adjust(false)')+btn('Celkové skóre · '+count(r),'adjust(true)'))
 }
@@ -2021,10 +2321,15 @@ function correct(){
  let m=Number(v.replace(',','.'));if(!(m>=0&&m<=1500))return
  s.m=m;s.edited=true;update()
 }
-function undo(){let s=r.shots.pop();r.type=s.type;r.done=false;r.score=null;if(s.a)r.pending={a:s.a,tee:s.tee,id:s.id,time:s.time};update()}
+function undo(){let s=r.shots.pop();r.type=s.type;r.done=false;r.score=null;if(s.a)r.pending={...s,b:null,m:null,diskAtStart:s.disk,success:null,edited:false};update()}
+function selectedDisk23(){const choices=discs.filter(d=>p.diskId!=null?d.id===p.diskId:d.name===p.disk);return choices.length===1?choices[0]:null}
+function shotDisk23(){
+ const d=selectedDisk23()
+ return {diskId:d?.id??null,diskSnapshot:d?Object.fromEntries(['name','id','color','type','brand','plastic','weight','speed','glide','turn','fade'].map(k=>[k,d[k]??null])):null}
+}
 function icon(d){return d?`<i style="background:${/^#[a-f0-9]{6}$/i.test(d.color)?d.color:'#888'}"></i>`:''}
-function choose(){popup(join(discs.map((d,i)=>btn(icon(d)+' '+esc(d.name)+'<br><small>'+esc([d.speed,d.glide,d.turn,d.fade].join(' · '))+'</small>','pick('+i+')')))+btn('Bez disku','pick(-1)'))}
-function pick(i){p.disk=discs[i]?.name||'';if(r.pending)r.pending.diskAtStart=p.disk;let profile=D.profiles.find(x=>x.id===p.id);if(profile)profile.disk=p.disk;update()}
+function choose(){popup(join(discs.map((d,i)=>btn(icon(d)+' '+esc(d.name)+' · '+esc(String(d.id??'').slice(-6))+'<br><small>'+esc([d.speed,d.glide,d.turn,d.fade].join(' · '))+'</small>','pick('+i+')')))+btn('Bez disku','pick(-1)'))}
+function pick(i){p.disk=discs[i]?.name||'';p.diskId=discs[i]?.id??null;if(r.pending)Object.assign(r.pending,{diskAtStart:p.disk,...shotDisk23()});let profile=D.profiles.find(x=>x.id===p.id);if(profile)Object.assign(profile,{disk:p.disk,diskId:p.diskId});update()}
 function detail(s,l){
  let before=dist(s.a,l.basket),after=dist(s.b,l.basket)
  return met(s.m)+(s.edited?' ručně':'')+(s.a&&s.b&&!l.basket?' · GPS ±'+Math.ceil(s.a.acc)+' / ±'+Math.ceil(s.b.acc)+' m':'')+(s.a&&s.b&&l.basket?' · ke koši '+met(before)+' → '+met(after)+' · přiblížení '+met(before-after)+' · GPS ±'+Math.ceil(s.a.acc)+' / ±'+Math.ceil(s.b.acc)+' m'+(s.m<=s.a.acc+s.b.acc?' · chyba může převýšit hod':''):'')
@@ -2057,9 +2362,11 @@ function backup(){if(practice)return alert('Zkušební data se neexportují.');d
 async function restore(file){
  if(practice||room())return alert('Nejdřív ukonči společnou hru.');if(!file)return
  try{
- let d=JSON.parse(await file.text(),(k,v)=>{if(typeof v==='string'&&/[<>]/.test(v)&&!['name','disk'].includes(k))throw Error();return v})
+ let d=JSON.parse(await file.text(),(k,v)=>{if(typeof v==='string'&&/[<>]/.test(v)&&!['name','disk','note','diskAtStart','wind'].includes(k))throw Error();return v})
+ delete d.links23
  if(!Array.isArray(d.history)||d.history.some(z=>!z)||d.version!==1||!Array.isArray(d.profiles)||!Object.hasOwn(parks,d.last)||!d.approved||!Array.isArray(d.history))throw Error()
  for(let z of [...d.history,...(d.game?[d.game]:[])]){
+ for(const player of z.players)delete player.owner23
  if(!Object.hasOwn(parks,z.course)||!z.holes.length||!(z.players.length>=1&&z.players.length<=5)||!Number.isInteger(z.active)||!z.players[z.active])throw Error()
  for(let l of z.holes){
  if((z.course!=='free'&&(!l.tee||!l.basket))||!Number.isInteger(l.n)||!parks[z.course].holes[l.n-1]||!Number.isFinite(l.par)||l.rows.length!==z.players.length)throw Error()
@@ -2073,7 +2380,7 @@ async function restore(file){
  }
  if(!confirm('Nahradit místní data PLAY touto zálohou? Původní stav se uloží jako záloha.'))return
  let t=db.transaction('data','readwrite');t.objectStore('data').put(D,'beforePlayImport')
- t.oncomplete=()=>{if(d.game)delete d.game.team;d.rev=D.rev;D=d;save();home()}
+ t.oncomplete=()=>{if(d.game)delete d.game.team;d.rev=D.rev;D=d;save(true);home()}
  }catch{alert('Neplatná záloha PLAY.')}
 }
 function estimate(k){
@@ -2098,5 +2405,208 @@ function calibrate(){if(practice||g.course==='free')return alert('Kalibrace je d
  }))+'Nejvýše jeden bod na kolo.'+btn('Stojím přímo u koše · změřit','dlg.close();setTimeout(()=>locate(x=>{h.measured={...x,id:uid()};teamChanged();save();calibrate()}),100)'))
 }
 function approve(i){if(practice||g.course==='free')return;let k=i?'basket':'tee';D.approved[g.course+'-'+h.n+'-'+k]=estimate(k).point;save();calibrate()}
+
+</script><script>
+// PLAY 2.3. Never use a display name as an identity or upload a teammate's snapshot.
+const cloud23=!practice&&typeof window!=='undefined'&&window.Cloud
+const owner23=()=>cloud23?.user?.()||null
+const personal23=()=>owner23()&&cloud23.rows().find(x=>x.kind==='profile'&&!x.deleted&&x.id===owner23())
+function selected23(v){
+ if(v==='me:'+owner23()&&owner23()){
+  const x=personal23()
+  return {id:owner23(),owner23:owner23(),name:x?.nickname||x?.name||'Já'}
+ }
+ if(v!=='')return D.profiles[+v]
+}
+function default23(){return selected23('me:'+owner23())?.name||D.profiles[0]?.name||'Ivo'}
+function profileSelect23(i){
+ return '<select aria-label="Profil" onchange="this.parentNode.querySelector(\'input\').value=selected23(this.value)?.name||\'\'">'+
+ (owner23()?'<option value="me:'+esc(owner23())+'">Můj účet · '+esc(default23())+'</option>':'')+
+ '<option value="" '+(i?'selected':'')+'>Host / nový profil</option>'+
+ join(D.profiles.map((x,j)=>'<option value="'+j+'" '+(!owner23()&&!i&&!j?'selected':'')+'>Místní · '+esc(x.name)+' · '+esc(String(x.id).slice(-6))+'</option>'))+'</select>'
+}
+const localRounds23=d=>[...(d?.history||[]),...(d?.game?[d.game]:[])]
+function rows23(z,closed){
+ const out=[]
+ z.players.forEach((player,i)=>{
+  if(!player.owner23)return
+  const meta={playerId:player.owner23,playerName:player.name,course:z.course,training:z.course==='free',deleted:false,source:'play',version:'2.3',deviceId:z.device23??null}
+  const holes=z.holes.map(l=>{
+   const row=l.rows[i],result={hole:l.n,par:l.par,done:!!row.done,pen:row.pen,score:row.done?count(row):row.score??null}
+   const shots=row.pending?[...row.shots,row.pending]:row.shots
+   shots.forEach((s,j)=>{
+    const a=s.a??null,b=s.b??null,before=dist(a,l.basket),after=dist(b,l.basket),pending=s===row.pending
+    let bearing=null
+    if(a&&b&&dist(a,b)>0){
+     const u=Math.PI/180,x=a.lat*u,y=b.lat*u,v=(b.lon-a.lon)*u
+     bearing=(Math.atan2(Math.sin(v)*Math.cos(y),Math.cos(x)*Math.sin(y)-Math.sin(x)*Math.cos(y)*Math.cos(v))/u+360)%360
+    }
+    const uncertainty=Number.isFinite(a?.acc)&&Number.isFinite(b?.acc)?a.acc+b.acc:null
+    const elevation=Number.isFinite(b?.alt)&&Number.isFinite(a?.alt)?b.alt-a.alt:null
+    const quality=s.m==null?'unknown':s.edited?'manual':uncertainty==null||uncertainty>=s.m?'uncertain':Math.max(a.acc,b.acc)>10?'poor':Math.max(a.acc,b.acc)>5?'approximate':'good'
+    const e={...meta,quality,uncertainty,elevation,elevationSource:elevation==null?null:'geolocation',...result,kind:'throw',id:s.id,originalId:player.migrated23?s.id:null,roundId:z.id,order:j+1,time:s.time??null,
+     type:pending?row.type:s.type??null,disk:(pending?s.diskAtStart:s.disk)||null,diskId:s.diskId??null,diskSnapshot:s.diskSnapshot??null,
+     a,b,teePoint:l.tee,basket:l.basket,bearing,before,after,approach:before==null||after==null?null:before-after,
+     m:s.m??null,pending,edited:!!s.edited,success:s.success??(row.done&&j===row.shots.length-1?true:null),
+     method:s.edited&&s.m!=null&&!b?'manual':a&&b?'gps':null}
+    for(const k of ['hand','style','power','angle','wind','temperature','rating','note'])e[k]=s[k]??null
+    out.push(e)
+   })
+   return result
+  })
+  out.push({...meta,id:z.id,kind:'round',date:z.date,closed,holes})
+ })
+ return out
+}
+const prefix23=id=>'play23:'+id+':'
+const same23=(x,y)=>JSON.stringify(x)===JSON.stringify(y)
+function enqueue23(store,old,d){
+ const changed=new Map(),history=new Map(localRounds23(old).map(z=>[z.id,z]))
+ for(const z of localRounds23(d)){
+  const prev=history.get(z.id)
+  if(!z.players.some(x=>x.owner23))continue
+  if(z!==d.game&&prev!==old?.game&&prev&&same23(prev.players,z.players))continue
+  const key=x=>x.playerId+':'+x.kind+':'+x.id
+  const prior=new Map((prev?rows23(prev,prev!==old.game):[]).map(x=>[key(x),x]))
+  const add=(x,prior)=>{
+   if(!changed.has(x.playerId))changed.set(x.playerId,[])
+   changed.get(x.playerId).push({x,prior})
+  }
+  for(const x of rows23(z,z!==d.game)){
+   const a=prior.get(key(x))
+   if(!same23(a,x))add(x,a)
+   prior.delete(key(x))
+  }
+  for(const a of prior.values())if(a.kind==='throw')add({...a,deleted:true},a)
+ }
+ for(const [id,batch] of changed)store.put(batch,prefix23(id)+String(d.rev).padStart(16,'0')+uid())
+}
+const first23=id=>new Promise((resolve,reject)=>{
+ const k=prefix23(id),req=db.transaction('data').objectStore('data').openCursor(IDBKeyRange.bound(k,k+'\uffff'))
+ req.onerror=()=>reject(req.error)
+ req.onsuccess=()=>resolve(req.result&&{key:req.result.key,batch:req.result.value})
+})
+const editKeys23=['m','style','type','success','note','edited','deleted']
+let running23=false,again23=false,warning23=''
+async function reconcile23(){
+ if(!cloud23||!db||practice)return
+ if(running23){again23=true;return}
+ running23=true
+ try{
+  await cloud23.ready
+  const id=owner23()
+  if(!id)return
+  warning23=''
+  while(id===owner23()){
+   const job=await first23(id)
+   if(id!==owner23())return
+   if(!job)break
+   const remote=new Map(cloud23.rows().map(x=>[x.kind+x.id,x]))
+   const batch=[]
+   for(const {x,prior} of job.batch){
+    const current=remote.get(x.kind+x.id)
+    if(current&&!prior)continue
+    if(current&&x.kind==='throw'){
+     if(current.deleted)continue
+     for(const k of editKeys23)if(prior[k]===x[k]&&current[k]!==undefined)x[k]=current[k]
+    }
+    batch.push(x)
+   }
+   if(batch.length&&!await cloud23.put(batch,id))throw Error()
+   await new Promise((ok,fail)=>{
+    const t=db.transaction('data','readwrite')
+    t.objectStore('data').delete(job.key);t.oncomplete=ok;t.onabort=fail
+   })
+  }
+  if(!saves23&&!savingError&&id===owner23())applyCorrections23(id)
+ }catch{warning23='Přenos čeká v telefonu';again23=false}
+ finally{running23=false;paint23();if(again23){again23=false;reconcile23()}}
+}
+function applyCorrections23(id){
+ const remote=new Map(cloud23.rows().filter(x=>x.kind==='throw').map(x=>[x.id,x]))
+ let changed=false
+ for(const z of rounds())z.players.forEach((x,i)=>{
+  if(x.owner23!==id)return
+  for(const l of z.holes){
+   const row=l.rows[i]
+   for(const s of row.shots.slice()){
+    const item=remote.get(s.id)
+    if(!item||item.pending||item.roundId!==z.id)continue
+    if(item.deleted){
+     ;(row.removed23??=[]).push(s)
+     row.shots.splice(row.shots.indexOf(s),1);changed=true
+    }else for(const k of editKeys23.slice(0,-1)){
+     if(item[k]!==undefined&&item[k]!==s[k]&&!(item[k]==null&&s[k]==null)&&!(k==='success'&&s[k]==null&&item[k]===true&&row.done&&s===row.shots.at(-1))){
+      s[k]=item[k];changed=true
+     }
+    }
+   }
+  }
+ })
+ if(changed)save(true)
+}
+function migrationGroups23(){
+ const groups=new Map()
+ for(const z of rounds())for(const [i,x] of z.players.entries()){
+  if(x.owner23||!x.id)continue
+  if(!groups.has(x.id))groups.set(x.id,{id:x.id,name:x.name,entries:[],shots:[]})
+  const group=groups.get(x.id)
+  group.entries.push({z,x});group.shots.push(...z.holes.flatMap(l=>l.rows[i].shots))
+ }
+ return [...groups.values()]
+}
+function paint23(){
+ const bar=q('#account23')
+ if(!cloud23||!bar)return
+ const id=owner23(),groups=id?migrationGroups23():[]
+ const ids=new Set(groups.map(x=>x.id))
+ const linked=[...new Set((D.links23||[]).filter(x=>x.owner===id).flatMap(x=>x.ids))]
+ const confirmed=linked.filter(k=>cloud23.confirmed('throw',k)).length
+ bar.innerHTML='<div class="row">'+btn('<small>'+esc(id?default23()+' · '+(warning23||cloud23.status()):'Účet · pouze místně')+'</small>','Cloud.open()')+
+ (ids.size?btn('<small>Místní profily · '+ids.size+'</small>','migrate23()'):'')+'</div>'+
+ (linked.length?'<small>Import · server potvrdil '+confirmed+' / '+linked.length+' hodů</small>':'')
+}
+function migrate23(){
+ const id=owner23(),groups=migrationGroups23()
+ if(!id)return
+ popup('<h3>Místní profily</h3>Připoj jen vlastní hody. Do účtu se přenesou i GPS body.'+join(groups.map((a,i)=>
+ '<section>'+esc(a.name)+' · '+esc(String(a.id).slice(-8))+'<br>Hody '+a.shots.length+' · kola '+a.entries.length+' · rozehraná '+a.entries.filter(e=>e.z===D.game).length+btn('Připojit k mému účtu','link23('+i+')')+'</section>'))+btn('Export JSON','backup()')+btn('Ponechat místní','dlg.close()')+btn('Rozhodnout později','dlg.close()'))
+ const keys=groups.map(a=>a.id)
+ window.link23=i=>{
+  const a=migrationGroups23().find(v=>v.id===keys[i])
+  if(!a||owner23()!==id)return
+  const ids=a.shots.map(s=>s.id),roundIds=a.entries.map(e=>e.z.id)
+  if(ids.some(x=>!x)||new Set(ids).size!==ids.length||new Set(roundIds).size!==roundIds.length||a.entries.some(e=>e.z.players.some(v=>v.owner23===id)))return alert('Duplicitní ID nebo už připojený hráč ve stejném kole. Data zůstala v telefonu.')
+  const existing=new Set(cloud23.rows().filter(x=>x.kind==='throw').map(x=>x.id))
+  if(!confirm(a.name+' → '+default23()+' · '+roundIds.length+' kol · '+ids.length+' hodů, již v účtu '+ids.filter(x=>existing.has(x)).length+'. Vytvořit místní zálohu a propojit?'))return
+  const t=db.transaction('data','readwrite')
+  t.objectStore('data').put(D,'beforeLink23:'+uid())
+  t.onabort=()=>alert('Záloha se nezdařila. Data nebyla propojena.')
+  t.oncomplete=()=>{
+   if(owner23()!==id)return
+   for(const e of a.entries)Object.assign(e.x,{owner23:id,migrated23:true})
+   ;(D.links23??=[]).push({owner:id,ids,local:a.id,time:Date.now()})
+   dlg.close();save()
+  }
+ }
+}
+function details23(){
+ const s=r.shots.at(-1),options={style:['Backhand','Forehand','Jiné'],angle:['Hyzer','Flat','Anhyzer'],hand:['Pravá','Levá'],success:['Ano','Ne']}
+ const fields={style:'Styl',hand:'Ruka',success:'Úspěšný hod',angle:'Úhel',power:'Síla %',wind:'Vítr a směr',temperature:'Teplota °C',rating:'Hodnocení 1–5',note:'Poznámka'}
+ popup('<h3>Poslední hod</h3>'+join(Object.keys(fields).map(k=>fields[k]+(options[k]?'<select id="shot23'+k+'"><option value="">—</option>'+join(options[k].map(v=>'<option '+((k==='success'?(s[k]===true?'Ano':s[k]===false?'Ne':''):s[k])===v?'selected':'')+'>'+v+'</option>'))+'</select>':'<input maxlength="240" id="shot23'+k+'" value="'+esc(s[k])+'">')))+btn('Uložit','saveDetails23()','cta'))
+ window.saveDetails23=()=>{
+  const vals={}
+  for(const k of Object.keys(fields)){
+   let v=q('#shot23'+k).value.trim()||null
+   if(v!==null&&['power','temperature','rating'].includes(k)){
+    v=Number(v.replace(',','.'))
+    if(!Number.isFinite(v)||k==='power'&&(v<0||v>100)||k==='rating'&&(v<1||v>5))return alert(fields[k])
+   }
+   vals[k]=k==='success'&&v!==null?v==='Ano':v
+  }
+  Object.assign(s,vals);update()
+ }
+}
+if(cloud23){cloud23.on(()=>{paint23();reconcile23()});cloud23.ready.then(paint23);window.addEventListener('online',reconcile23)}
 
 </script></html>
