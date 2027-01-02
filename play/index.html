@@ -14,7 +14,7 @@ button,select,input,a,summary{font:inherit;font-weight:650;color:inherit;backgro
 #north22{position:absolute;top:10px;right:10px;background:white;color:#163627;z-index:500;padding:5px 9px;border-radius:12px;pointer-events:none}
 .tag22 span{position:absolute;white-space:nowrap;transform:translate(-50%,-50%);padding:3px 6px;border-radius:12px;color:white;font:800 12px system-ui;text-shadow:0 1px 3px #000;box-shadow:0 0 0 1px white}
 .bar22{display:flex;gap:4px}.bar22>*{min-width:0;flex:1;font-size:13px;padding:4px;min-height:40px;background:var(--paper)}.bar22 button[aria-label]{flex:0 0 44px;font-size:23px}
-#wideAction{display:none}.wideMap{overflow:hidden}.wideMap #field22{position:fixed;inset:0;z-index:5000;margin:0;padding:calc(6px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;border-radius:0}.wideMap #surface22{flex:1;min-height:90px}.wideMap #wideAction{display:block}
+#wideAction{display:none}.wideMap #field22{overflow:auto}.wideMap #status22 button{min-height:32px;padding:3px}.wideMap{overflow:hidden}.wideMap #field22{position:fixed;inset:0;z-index:5000;margin:0;padding:calc(6px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;border-radius:0}.wideMap #surface22{flex:1;min-height:90px}.wideMap #wideAction{display:block}
 </style><header><button onclick="home()"><b>DiscGolf PLAY</b> 2.2</button><button onclick="document.body.classList.toggle('dark');localStorage.playDark=+document.body.classList.contains('dark')" aria-label="Změnit motiv">◐</button></header><div id="msg" role="status"></div><main>Načítám hřiště…</main><dialog></dialog><script>
 // Jednorázové měření ve stoje, s paralelním prvním fixem pro Safari/iOS.
 const iosDevice=()=>/iPhone|iPad|iPod/.test(navigator.userAgent||'')||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
@@ -1754,7 +1754,7 @@ function mount22(){
  resize22()
 }
 function switch22(v){layerMode=v;localStorage.playLayer=v;failed=false;resetTiles();refresh22()}
-function resetTiles(){clearTimeout(fallbackTimer);if(tiles){tiles.off();tiles.remove();tiles=null}}
+function resetTiles(){clearTimeout(fallbackTimer);if(tiles){tiles.remove();tiles.off();tiles=null}}
 function base22(){
  const {l,me,locs,active}=latest
  const center=geoMap?.getCenter(),outside=center&&(center.lat<48.19||center.lat>51.4||center.lng<11.88||center.lng>19.17)
@@ -1777,14 +1777,14 @@ function base22(){
  }
 }
 function fit22(mode){
- if(!geoMap||!latest)return
+ if(!geoMap||!latest||!field?.isConnected)return
  const {l,me,locs,shots}=latest
  if(mode!=='auto')autoMap=false
  const path=[g.lock22].concat(shots.flatMap(({s})=>[s.a,s.b])).concat(l.rows.map(x=>x.pending?.a))
  let pts=(mode==='people'?[me,...locs]:mode==='hole'?[l.tee,l.basket,...path]:autoMap==='me'&&me?[me]:[l.tee,l.basket,...path,me,...locs]).filter(okGeo)
  if(!pts.length)pts=path.filter(okGeo)
  if(!pts.length)return
- const key=JSON.stringify(pts.map(ll22))
+ const key=JSON.stringify(pts.map(v=>[v.lat.toFixed(5),v.lon.toFixed(5)]))
  if(mode==='auto'&&key===lastFit&&geoMap.getSize().x)return
  lastFit=key
  geoMap.fitBounds(pts.map(ll22),{padding:[35,40],maxZoom:19,animate:false})
