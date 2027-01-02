@@ -3670,7 +3670,7 @@ function history(a){
 }
 function detailView(x){
  return card(name(x)+' · '+date(x.time),button('← Hody','back')+(geo(x.a)&&geo(x.b)?button('Ukázat na mapě','one'):'')+metrics([['Hřiště',course(x)],['Pořadí',x.order],['GPS (m)',gps(x)],['Ke koši před',m(distance(x.a,x.basket))],['Ke koši po',m(distance(x.b,x.basket))],['Kvalita',quality(x)]])+
- '<div class="aBar"><label>Délka (m)<input id="dist6" type="number" step="any" min="0" max="1500" value="'+E(x.m)+'"></label><label>Typ<select id="type6">'+options(['Odhoz','Příhoz','Putt'].map(y=>[y,y]),x.type)+'</select></label><label>Styl<input id="style6" maxlength="24" value="'+E(x.style)+'"></label><label>V koši<select id="ok6">'+options([['','Neznámé'],['true','Ano'],['false','Ne']],x.success??'')+'</select></label><label>Poznámka<input id="note6" maxlength="300" value="'+E(x.note)+'"></label>'+button('Uložit opravu','save')+button('Odstranit hod','delete')+'</div><p>Oprava hodu nemění oficiální skóre jamky.</p><details><summary>Úplný záznam</summary><pre style="white-space:pre-wrap">'+E(JSON.stringify(x,null,2))+'</pre></details>')
+ '<div class="aBar"><label>Délka (m)<input id="dist6" type="number" step="any" min="0" max="1500" value="'+E(x.m)+'"></label><label>Typ<select id="type6">'+options([['','Neurčeno'],...['Odhoz','Příhoz','Putt'].map(y=>[y,y])],x.type??'')+'</select></label><label>Styl<input id="style6" maxlength="24" value="'+E(x.style)+'"></label><label>V koši<select id="ok6">'+options([['','Neznámé'],['true','Ano'],['false','Ne']],x.success??'')+'</select></label><label>Poznámka<input id="note6" maxlength="300" value="'+E(x.note)+'"></label>'+button('Uložit opravu','save')+button('Odstranit hod','delete')+'</div><p>Oprava hodu nemění oficiální skóre jamky.</p><details><summary>Úplný záznam</summary><pre style="white-space:pre-wrap">'+E(JSON.stringify(x,null,2))+'</pre></details>')
 }
 function discs(a){
  let groups=group(a,did),visible=groups.filter(([id])=>!selected.size||selected.has(id))
@@ -3819,8 +3819,8 @@ async function handle(ev){
  else{
  let val=$('#dist6');if(!val.checkValidity())return val.reportValidity()
  let n=val.value===''?null:+val.value
- if(n!==copy.m){copy.edited=true;copy.m=n}
- copy.note=$('#note6').value;copy.type=$('#type6').value;copy.style=$('#style6').value;copy.success=$('#ok6').value===''?null:$('#ok6').value==='true'
+ if(n!==copy.m){copy.edited=true;copy.m=n;copy.quality=n==null?'unknown':'manual';copy.method=n==null?null:'manual'}
+ copy.note=$('#note6').value;copy.type=$('#type6').value||null;copy.style=$('#style6').value;copy.success=$('#ok6').value===''?null:$('#ok6').value==='true'
  }
  if(!await C.put([copy],account))return alert('Změnu se nepodařilo uložit.')
  detail=null
