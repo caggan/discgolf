@@ -1,61 +1,52 @@
-<!doctype html><html lang="cs"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>DiscGolf PLAY 2.0</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#10382d">
+<!doctype html><html lang="cs"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>DiscGolf PLAY 2.1</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#10382d">
 <style>
 *{box-sizing:border-box}body{--paper:#eef3eb;--ink:#10382d;--card:white;background:var(--paper);color:var(--ink);font:16px/1.4 system-ui;margin:auto;max-width:560px;padding:12px 14px calc(24px + env(safe-area-inset-bottom))}body.dark{--paper:#09271f;--ink:#f3fff2;--card:#1c4037}
 button,select,input,a,summary{font:inherit;font-weight:650;color:inherit;background:var(--card);border:0;border-radius:15px;min-height:50px;padding:12px;margin:4px 0;width:100%;display:block;cursor:pointer;text-align:center;text-decoration:none;touch-action:manipulation}button:active{transform:scale(.98)}input[type=checkbox]{width:22px;min-height:22px;accent-color:#28784c}label,.row,header{display:flex;align-items:center;gap:6px}label>*{min-width:0}.row>*{flex:1;min-width:0;overflow-wrap:anywhere}header{justify-content:space-between;font-weight:900}header button{width:auto;background:none;padding:6px}header b{font-style:italic;letter-spacing:-1px;font-size:21px}.cta{background:#c2f450;color:#102c21;font-weight:900;min-height:65px;font-size:19px}.hero{background:#10382d;color:white;padding:25px;border-radius:25px;margin:16px 0;overflow:hidden}.hero strong{font:italic 1000 68px/1 system-ui;letter-spacing:-5px;color:#c2f450}h2,h3,p{margin:8px 0}small{font-size:13px;font-weight:550}section{padding:13px;background:var(--card);border-radius:18px;margin:8px 0;overflow-wrap:anywhere}.tabs button{padding:7px 2px;font-size:14px;border-bottom:5px solid var(--c)}.tabs b{display:block;font-size:21px}.on{outline:3px solid var(--ink)}.big{font-size:42px;font-weight:900;letter-spacing:-2px;line-height:1.15}footer{position:sticky;bottom:0;padding:5px 0 env(safe-area-inset-bottom);background:var(--paper)}i{display:inline-block;width:29px;height:29px;border:3px double #0004;border-radius:50%;vertical-align:middle;box-shadow:inset 2px 3px 6px #fff9,inset -2px -3px 5px #0003}dialog{border:none;border-radius:22px;background:var(--paper);color:var(--ink);width:min(94%,500px)}dialog::backdrop{background:#001d18bb}summary{text-align:left}table{width:100%;font-size:13px}#msg{color:#fff;background:#98430b;border-radius:12px}#msg:not(:empty){padding:10px}svg{display:block;max-width:100%}
-</style><header><button onclick="home()"><b>DiscGolf PLAY</b> 2.0</button><button onclick="document.body.classList.toggle('dark');localStorage.playDark=+document.body.classList.contains('dark')" aria-label="Změnit motiv">◐</button></header><div id="msg" role="status"></div><main>Načítám hřiště…</main><dialog></dialog><script>
-// Jednorázové měření ve stoje. Přesnost zařízení nezmenšujeme počtem vzorků.
+</style><header><button onclick="home()"><b>DiscGolf PLAY</b> 2.1</button><button onclick="document.body.classList.toggle('dark');localStorage.playDark=+document.body.classList.contains('dark')" aria-label="Změnit motiv">◐</button></header><div id="msg" role="status"></div><main>Načítám hřiště…</main><dialog></dialog><script>
+// Jednorázové měření ve stoje, s paralelním prvním fixem pro Safari/iOS.
+const iosDevice=()=>/iPhone|iPad|iPod/.test(navigator.userAgent||'')||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
+function gpsError(code){
+ const tip=iosDevice()?' iPhone: Nastavení → Soukromí a zabezpečení → Polohové služby; povol polohu pro Safari / webovou aplikaci a přesnou polohu. Zkus otevřít stejný odkaz přímo v Safari.':' Povol polohu v nastavení webu a zařízení.';
+ return ({1:'Povol přístup k poloze.'+tip,2:'GPS bez signálu nebo poloha nedostupná. Vyjdi ven a zkus znovu.',3:'GPS bez signálu – vypršel čas měření. Vyjdi ven a zkus znovu.',4:'GPS vyžaduje bezpečné HTTPS a podporovaný prohlížeč.',5:'Měření pozastaveno při skrytí aplikace. Otevři ji a zkus znovu.'})[code]||'Polohu nelze získat.';
+}
+function gpsDiagnostic(){
+ const mode=navigator.standalone===true||window.matchMedia?.('(display-mode: standalone)').matches?'aplikace na ploše':'prohlížeč';
+ popup('<h3>Diagnostika GPS</h3><section>'+esc((iosDevice()?'iOS · ':'')+mode)+'<br>HTTPS: '+(window.isSecureContext?'ano':'ne')+'<br>GPS API: '+(navigator.geolocation?'ano':'ne')+'<br>Síť: '+(navigator.onLine?'online':'offline')+'<br>Poslední měření: '+gpsLabel(phone)+(phone?' · před '+Math.max(0,Math.round((Date.now()-phone.time)/1000))+' s':'')+'<br><span id="permissionGPS">Oprávnění: neověřeno</span></section><p>'+esc(gpsError(1))+'</p>'+btn('Zkusit GPS','locate(()=>gpsDiagnostic())','cta'));
+ if(navigator.permissions?.query)navigator.permissions.query({name:'geolocation'}).then(p=>{const el=q('#permissionGPS');if(el)el.textContent='Oprávnění: '+({granted:'povoleno',denied:'zakázáno',prompt:'zeptá se'}[p.state]||p.state)}).catch(()=>{});
+}
 function measure(slow, progress, success, error) {
-  const geo = navigator.geolocation, start = Date.now(), samples = [];
-  let stopped = false, watch, timer, settle;
-  function cancel() {
-    stopped = true;
-    clearTimeout(timer);
-    clearTimeout(settle);
-    if (watch != null) geo.clearWatch(watch);
-  }
-  function fail(message) {
-    if (stopped) return;
-    cancel();
-    error(message);
-  }
-  function finish() {
-    if (stopped) return;
-    if (!samples.length) return fail('GPS bez signálu. Zkus to znovu nebo zapiš hod ručně.');
-    const gap = (a,b) => Math.hypot(a.lat-b.lat, (a.lon-b.lon)*Math.cos(a.lat*Math.PI/180))*111195;
-    const median = a => a.sort((x,y)=>x-y)[Math.floor((a.length-1)/2)];
-    // Robustní střed nejprve bez vah, aby jediný odlehlý bod s malou chybou nepřevážil.
-    const center = samples.map(p=>({p,r:median(samples.map(q=>gap(p,q)))}))
-      .sort((a,b)=>a.r-b.r || a.p.acc-b.p.acc)[0];
-    const near = samples.filter(p=>gap(center.p,p)<=Math.max(6,2.5*center.r));
-    const best = Math.min(...near.map(p=>p.acc));
-    let lat=0, lon=0, weight=0, acc=0;
-    for (const p of near) {
-      if (p.acc > 2*best) continue;
-      const w = 1/Math.max(2,p.acc)**2;
-      lat+=w*p.lat; lon+=w*p.lon; acc+=w*p.acc; weight+=w;
-    }
-    cancel();
-    success({lat:lat/weight, lon:lon/weight, acc:Math.max(acc/weight,center.r), time:Date.now()});
-  }
-  timer = setTimeout(finish, slow ? 16000 : 8500);
-  try {
-    if (!geo) throw Error();
-    watch = geo.watchPosition(({coords:c,timestamp:t})=>{
-      if (stopped || !Number.isFinite(t) || t<start-1000 || t<=samples.at(-1)?.time) return;
-      const {latitude:lat,longitude:lon,accuracy:acc}=c;
-      if (![lat,lon,acc].every(Number.isFinite) || Math.abs(lat)>90 || Math.abs(lon)>180 || acc<=0) return;
-      samples.push({lat,lon,acc,time:t});
-      progress(acc);
-      if (samples.length >= (slow?5:3) && acc<= (slow?5:10) && !settle)
-        settle=setTimeout(finish, Math.max(0,start+(slow?5000:1500)-Date.now()));
-    }, e=>{
-      if (e.code===1) fail('Povol přístup k poloze v prohlížeči nebo zapiš hod ručně.');
-      else if (e.code===3) finish();
-    }, {enableHighAccuracy:true,maximumAge:0,timeout:slow?15000:8000});
-  } catch {
-    queueMicrotask(()=>fail('GPS není dostupná. Otevři aplikaci přes HTTPS nebo zapiš hod ručně.'));
-  }
-  return cancel;
+ const geo=navigator.geolocation,start=Date.now(),samples=[];
+ let stopped=false,watch,timer,settle,lastError=3;
+ function cancel(){stopped=true;clearTimeout(timer);clearTimeout(settle);if(watch!=null)geo.clearWatch(watch);if(typeof document!=='undefined')document.removeEventListener('visibilitychange',hidden);}
+ function fail(code){if(stopped)return;cancel();error(gpsError(code));}
+ function hidden(){if(document.hidden)fail(5);}
+ function finish(){
+  if(stopped)return;if(!samples.length)return fail(lastError);
+  const gap=(a,b)=>Math.hypot(a.lat-b.lat,(a.lon-b.lon)*Math.cos(a.lat*Math.PI/180))*111195;
+  const median=a=>a.sort((x,y)=>x-y)[Math.floor((a.length-1)/2)];
+  const center=samples.map(p=>({p,r:median(samples.map(q=>gap(p,q)))})).sort((a,b)=>a.r-b.r||a.p.acc-b.p.acc)[0];
+  const near=samples.filter(p=>gap(center.p,p)<=Math.max(6,2.5*center.r)),best=Math.min(...near.map(p=>p.acc));
+  let lat=0,lon=0,weight=0,acc=0;
+  for(const p of near){if(p.acc>2*best)continue;const w=1/Math.max(2,p.acc)**2;lat+=w*p.lat;lon+=w*p.lon;acc+=w*p.acc;weight+=w;}
+  cancel();success({lat:lat/weight,lon:lon/weight,acc:Math.max(acc/weight,center.r),time:Math.max(...near.map(p=>p.time))});
+ }
+ function sample(v){
+  if(stopped)return;
+  const c=v.coords,t=v.timestamp,{latitude:lat,longitude:lon,accuracy:acc}=c;
+  if(![lat,lon,acc,t].every(Number.isFinite)||Math.abs(lat)>90||Math.abs(lon)>180||acc<=0||t<start-2000||t>Date.now()+5000||samples.some(p=>p.time===t))return;
+  samples.push({lat,lon,acc,time:t});if(samples.length>30)samples.shift();progress(acc);
+  if(samples.length>=(slow?5:3)&&acc<=(slow?5:10)&&!settle)settle=setTimeout(finish,Math.max(0,start+(slow?5000:1500)-Date.now()));
+ }
+ function bad(e){if(stopped)return;lastError=e.code;if(e.code===1)fail(1);}
+ const options={enableHighAccuracy:true,maximumAge:0,timeout:slow?25000:16000};
+ timer=setTimeout(finish,slow?27000:18000);
+ try{
+  if(!geo||(typeof window!=='undefined'&&!window.isSecureContext))throw Error();
+  if(typeof document!=='undefined')document.addEventListener('visibilitychange',hidden);
+  if(geo.getCurrentPosition)geo.getCurrentPosition(sample,bad,options);
+  if(!stopped){watch=geo.watchPosition(sample,bad,options);if(stopped&&watch!=null)geo.clearWatch(watch);}
+ }catch{Promise.resolve().then(()=>{if(!samples.length)fail(4)});}
+ return cancel;
 }
 
 </script><script>
@@ -64,26 +55,28 @@ function mapView(h, phone, active, phones=[]) {
   const valid = p => p && Number.isFinite(p.lat) && Number.isFinite(p.lon) &&
     Math.abs(p.lat)<=90 && Math.abs(p.lon)<=180;
   const shots=h.rows.flatMap(r=>r.shots.flatMap(s=>[s.a,s.b]).concat(r.pending?.a));
-  const origin=[h.tee,h.basket,...shots,phone].find(valid);
+  const origin=[h.tee,h.basket,...shots,phone,...phones].find(valid);
   if(!origin) return '<p>Mapa čeká na první GPS bod.</p>';
-  const nearby=p=>valid(p)&&dist(origin,p)<500;
+  const nearby=p=>valid(p);
   const points=[h.tee,h.basket,...shots,phone,...phones].filter(nearby);
-  const x=p=>111320*Math.cos(origin.lat*Math.PI/180)*(p.lon-origin.lon);
+  const x=p=>111320*Math.max(.000001,Math.cos(origin.lat*Math.PI/180))*((p.lon-origin.lon+540)%360-180);
   const y=p=>111132*(origin.lat-p.lat);
   const xs=points.map(x), ys=points.map(y);
   const box=a=>[Math.min(...a),Math.max(...a)];
   const [l,r]=box(xs), [t,b]=box(ys);
-  const k=Math.min(246/Math.max(1,r-l),102/Math.max(24,b-t));
+  const k=Math.min(246/Math.max(24,r-l),102/Math.max(24,b-t));
   const X=p=>Math.round(164+k*(x(p)-(l+r)/2));
   const Y=p=>Math.round(77+k*(y(p)-(t+b)/2));
   const line=(a,b,c,w,attr='')=>nearby(a)&&nearby(b)?
     `<path d="M${X(a)} ${Y(a)}L${X(b)} ${Y(b)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${attr}/>`:'';
   const at=(p,body)=>nearby(p)?`<g transform="translate(${X(p)} ${Y(p)})">${body}</g>`:'';
   let out=`<svg role="img" aria-label="Schéma jamky, sever nahoře. Čísla označují hráče." viewBox="0 0 328 154" width="100%" height="154" style="display:block;border-radius:16px;background:#e5f1df;font:700 11px system-ui;text-anchor:middle" fill="#204738">`;
-  const step=[1,2,5,10,20,50,100,200,500].find(n=>n*k>=19)||500;
+  const power=10**Math.floor(Math.log10(19/k));
+  const step=[1,2,5,10,20].map(n=>n*power).find(n=>n*k>=19)||20*power;
+  const unit=step>=1000?(step/1000)+' km':step+' m';
   for(let i=164;i<328;i+=step*k)out+=`<path d="M${i} 0v154M${328-i} 0v154" stroke="#d4e6d0"/>`;
   for(let i=77;i<154;i+=step*k)out+=`<path d="M0 ${i}h328M0 ${154-i}h328" stroke="#d4e6d0"/>`;
-  out+=`<path d="M15 7l5 13-5-3-5 3Z"/><text x="15" y="32">S</text><text x="24" y="142">${step} m</text><path d="M8 145v3h${step*k}v-3" stroke="#204738" fill="none"/>`;
+  out+=`<path d="M15 7l5 13-5-3-5 3Z"/><text x="15" y="32">S</text><text x="35" y="142">${unit}</text><path d="M8 145v3h${step*k}v-3" stroke="#204738" fill="none"/>`;
   out+=line(h.tee,h.basket,'#fff',8)+line(h.tee,h.basket,'#73987b',2,'stroke-dasharray="4 5"');
   const pos=h.rows.map(row=>row.pending?.a||row.shots.at(-1)?.b);
   const from=pos[active]||h.tee;
@@ -110,8 +103,8 @@ function mapView(h, phone, active, phones=[]) {
     used.push([u,v]);
     out+=`<path d="M${X(p)} ${Y(p)}L${u} ${v}" stroke="${colors[i]}"/><circle cx="${u}" cy="${v}" r="10" fill="${colors[i]}" stroke="${i===active?'#14281d':'white'}" stroke-width="2"/><text x="${u}" y="${v+4}" fill="white" stroke="#13281c" stroke-width="2" paint-order="stroke">${i+1}</text>`;
   });
-  if([phone,...shots].some(p=>valid(p)&&!nearby(p)))out+='<text x="250" y="147">GPS mimo jamku</text>';
-  phones.forEach((v,i)=>{out+=at(v,`<path d="M0 -10 L10 0 0 10 -10 0Z" fill="${colors[i]}" stroke="#15372b" stroke-width="2"/><text y="4" fill="white" stroke="#111" stroke-width="2" paint-order="stroke">${i+1}</text>`)})
+
+  phones.forEach((v,i)=>{if(!valid(v))return;out+=at(v,`<path d="M0 -10 L10 0 0 10 -10 0Z" fill="${colors[i]}" stroke="#15372b" stroke-width="2"/><text y="4" fill="white" stroke="#111" stroke-width="2" paint-order="stroke">${i+1}</text>`)})
   return out+'</svg>';
 }
 
@@ -1462,9 +1455,10 @@ async function rpc(x){
  }finally{clearTimeout(timer)}
 }
 function teamSetup(host,code='',invite=''){
- if(D.game)return alert('Nejdřív dokonči rozehrané kolo.')
+ if(practice)return alert('Zkušební režim nesdílí skutečná data.');if(D.game)return alert('Nejdřív dokonči rozehrané kolo.')
  forming={host,invite,token:uid()}
  setup()
+ q('#park option[value=free]')?.remove();if(!q('#park').value)q('#park').value='ub';holes()
  q('h2').textContent=host?'Společná hra':'Připojit se'
  if(!host){
  q('#park').hidden=q('#start').hidden=true
@@ -1479,12 +1473,12 @@ function teamSetup(host,code='',invite=''){
 }
 function invitation(){
  const m=/^#join=(\d{6})\.([a-f0-9-]{36})$/.exec(location.hash)
- if(!m||!parks.kl)return
+ if(practice||!m||!parks.kl)return
  if(D.game){if(D.game.team?.code===m[1])game();else alert('Nejdřív dokonči místní kolo.');return}
  history.replaceState(null,'',location.pathname+location.search);teamSetup(false,m[1],m[2])
 }
 async function connectParty(players){
- if(joining)return
+ if(practice||joining)return
  let f=forming,host=f.host,code=q('#joinCode')?.value.trim()
  if(!host&&!/^\d{6}$/.test(code))return alert('Zadej šest číslic.')
  const cta=q('main .cta')
@@ -1551,12 +1545,13 @@ function combined(z,partyData){
 }
 function liveToggle(){
  if(liveWatch!==null){stopLive();paintTeam();syncTeam();return}
- if(document.hidden||!navigator.geolocation||!confirm('Sdílet polohu telefonu se skupinou, dokud je hra otevřená? Po skrytí aplikace se sdílení vypne.'))return
- liveWatch=navigator.geolocation.watchPosition(v=>{
+ if(!navigator.geolocation||!window.isSecureContext){gpsDiagnostic();return}
+ if(document.hidden||!confirm('Sdílet polohu telefonu se skupinou, dokud je hra otevřená? Po skrytí aplikace se sdílení vypne.'))return
+ const updateLive=v=>{
  if(liveWatch===null)return
- livePoint={lat:v.coords.latitude,lon:v.coords.longitude,acc:v.coords.accuracy,time:v.timestamp}
- paintTeam()
- },()=>{stopLive();paintTeam();alert('Polohu nelze získat. Zkontroluj oprávnění.')},{enableHighAccuracy:true,maximumAge:4000,timeout:25000})
+ const point=validPoint({lat:v.coords.latitude,lon:v.coords.longitude,acc:v.coords.accuracy,time:v.timestamp});if(!point||!Number.isFinite(point.time)||Date.now()-point.time>20000)return;livePoint=point;paintTeam()
+ };const errorLive=e=>{if(liveWatch===null)return;netError=gpsError(e.code);if(e.code===1){stopLive();paintTeam();alert(netError)}};const opt={enableHighAccuracy:true,maximumAge:0,timeout:25000};
+ liveWatch=navigator.geolocation.watchPosition(updateLive,errorLive,opt);navigator.geolocation.getCurrentPosition?.(updateLive,errorLive,opt)
  paintTeam()
 }
 function stopLive(){if(liveWatch!==null)navigator.geolocation.clearWatch(liveWatch);liveWatch=livePoint=null}
@@ -1567,7 +1562,7 @@ function teamChanged(){
 }
 async function syncTeam(op='sync',id){
  const z=D.game,t=room()
- if(!t||t.closed||requesting||savingError||!parks.kl)return false
+ if(practice||!t||t.closed||requesting||savingError||!parks.kl)return false
  const seq=t.seq
  requesting=true
  try{
@@ -1575,7 +1570,7 @@ async function syncTeam(op='sync',id){
  if(!token)throw Error('Tento telefon nemá klíč k místnosti.')
  const a=await rpc({op,id,token,code:t.code,seq,rev:party?.rev,data:t.ack===seq?undefined:routeData(z),loc:Date.now()-livePoint?.time<20000?livePoint:undefined})
  if(D.game!==z||a.id!==t.id)return false
- a.scores??=party?.scores
+ a.scores??=party?.scores??t.snapshot?.scores
  party=a;lastSync=Date.now();netError=''
  if(a.ended){stopLive();t.closed=true}
  if(seq!==t.ack||a.ended||a.rev!==t.snapshot?.rev){
@@ -1593,15 +1588,16 @@ function paintTeam(){
  if(!room()||!q('#teamView')||!g||!h)return
  const t=room(),fresh=Date.now()-lastSync<20000&&!t.closed,view=combined(g,party||t.snapshot),l=view.holes.at(-1),waiting=party?.requests?.length
  let far=-1,who=''
+ const liveLocations=view.players.map(x=>fresh&&x.loc&&Date.now()-x.loc.time<30000?x.loc:null);const myLoc=liveLocations.find((x,i)=>x&&view.players[i].own)||((phone&&Date.now()-phone.time<30000)?phone:null);
  const table=join(view.players.map((x,i)=>{
- const row=l.rows[i],point=row.pending?.a||row.shots.at(-1)?.b,remaining=dist(point,l.basket)
+ const loc=liveLocations[i],row=l.rows[i],point=row.pending?.a||row.shots.at(-1)?.b,remaining=dist(point,l.basket)
  if(!row.done&&remaining!=null&&remaining>far){far=remaining;who=x.name}
- return `<div style="display:grid;grid-template-columns:1fr 30px 65px 76px;align-items:center;font-size:14px;border-left:5px solid ${colors[i]};padding-left:6px;margin:4px 0"><b>${i+1} ${esc(x.name)} ${x.own?'•':''}</b><span>${count(row)}</span><span>${row.done?'✓':met(remaining)}</span><span>${totals(view,i)}</span></div>`
+ return `<div style="display:grid;grid-template-columns:1fr 30px 65px 76px;align-items:center;font-size:14px;border-left:5px solid ${colors[i]};padding-left:6px;margin:4px 0"><b>${i+1} ${esc(x.name)} ${x.own?'•':''}</b><span>${count(row)}</span><span>${row.done?'✓':met(remaining)}</span><span>${totals(view,i)}</span></div>`+(loc?'<small>'+esc(x.name)+' · GPS ±'+Math.ceil(loc.acc)+' m'+(myLoc&&!x.own?' · od tebe '+met(dist(myLoc,loc)):'')+'</small>':'')
  }))
  const active=(party||t.snapshot)?t.slot+g.active:g.active
  let status=t.closed?'Skupina ukončena':netError?'Offline · čekám na spojení':fresh?(t.ack===t.seq?'Online':'Ukládám…'):'Připojuji…'
  q('#teamView').innerHTML='<small>'+status+' · '+esc(t.code)+' · '+view.players.length+'/5</small>'+
- (waiting?btn('Žádosti · '+waiting,'invitePanel()','cta'):'')+mapView(l,null,active,fresh?view.players.map(x=>x.loc):[])+
+ (waiting?btn('Žádosti · '+waiting,'invitePanel()','cta'):'')+mapView(l,myLoc,active,liveLocations)+
  '<small>Disk ● / telefon ◆　·　hody / zbývá / celkem</small>'+table+
  (who?'<small>Nejdál z měřených · '+esc(who)+'</small>':'')+
  (t.closed?'':'<div class="row">'+(t.host?btn('Pozvat · QR','invitePanel()'):'')+btn(liveWatch===null?'Sdílet polohu':'Vypnout polohu','liveToggle()')+'</div>')
@@ -1645,7 +1641,7 @@ function dist(a,b){
  return 12742000*Math.asin(Math.sqrt(Math.min(1,s(a.lat-b.lat)+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*s(a.lon-b.lon))))
 }
 const practice=new URL(location.href).searchParams.get('test')==='1'
-if(practice)q('#msg').textContent='Zkušební hra · bez uložení do historie'
+if(practice)q('#msg').textContent='ZKUŠEBNÍ REŽIM · bez historie, kalibrace nebo sdílení do skutečných her'
 function save(){
  if(practice)return
  let t=db.transaction('data','readwrite'),o=t.objectStore('data'),req=o.get('play1'),old=D.rev||0
@@ -1654,7 +1650,7 @@ function save(){
  req.onsuccess=()=>{if((req.result?.rev||0)!==old)t.abort();else o.put(copy,'play1')}
  t.onabort=()=>{savingError=true;q('#msg').textContent='Neuloženo. Zkontroluj místo nebo jiné otevřené okno. Exportuj JSON a obnov stránku.'}
 }
-const openPlay=indexedDB.open('dg-'+base.pathname,1)
+const openPlay=practice?{}:indexedDB.open('dg-'+base.pathname,1)
 openPlay.onupgradeneeded=()=>openPlay.result.createObjectStore('data')
 openPlay.onerror=()=>main.textContent='Povol v prohlížeči místní úložiště.'
 openPlay.onsuccess=()=>{
@@ -1665,9 +1661,9 @@ openPlay.onsuccess=()=>{
  loadPark()
  }}
 navigator.serviceWorker?.register('../sw.js').catch(()=>{})
-let frame,queue=['ub','dn','kl']
+let frame,queue=['ub','dn','kl'];if(practice){db=true;Promise.resolve().then(loadPark)}
 function loadPark(){
- if(!queue.length){home();invitation();return}
+ if(!queue.length){parks.free={id:'free',name:'Volné měření',holes:[{tee:null,basket:null,par:0}]};home();if(!practice)invitation();return}
  frame=document.createElement('iframe');frame.hidden=true;
  frame.onload=event=>{
  const el=event.target,w=el.contentWindow
@@ -1689,24 +1685,25 @@ function receive52(data){
  frame.remove();loadPark()
 }
 setTimeout(()=>{if(Object.keys(parks).length<3)main.innerHTML='Hřiště se nenačetla. Otevři online aktuální verzi 5.2 s PLAY.'+btn('Zkusit znovu','location.reload()')},15000)
-function showPage(s){dlg.close();main.innerHTML=s;scrollTo(0,0)}
+function showPage(s){cancel?.();dlg.close();main.innerHTML=s;scrollTo(0,0)}
 function popup(s){dlg.innerHTML=s+btn('Zpět','dlg.close()');if(!dlg.open)dlg.showModal()}
 function home(){
  forming=null;if(liveWatch!==null){stopLive();syncTeam()}
  if(!db||queue.length||!parks.kl)return
  showPage(`<div class="hero"><small>DISC GOLF　 /　 GPS</small><br><strong>PLAY</strong><svg viewBox="0 0 310 78"><path d="M-5 72 Q65 7 162 47 T330 12" stroke="#477661" stroke-width="32" fill="none"/><path d="M0 64 Q90 -24 269 28" stroke="#c2f450" stroke-width="2" fill="none" stroke-dasharray="6 5"/><ellipse cx="268" cy="27" rx="33" ry="7" fill="#c2f450" transform="rotate(12 268 27)"/></svg>${parks[D.game?.course||D.last].name} · ${D.game?D.game.players.length+' os. · jamka '+D.game.holes.at(-1).n:'1–5 hráčů'}</div>`+
  (D.game?btn('Pokračovat ve hře →','game()','cta'):btn('Nová hra →','setup()','cta'))+
- (D.game?(room()?'':btn('Nová hra','setup()')):btn('Vytvořit společnou hru','teamSetup(true)')+btn('Připojit se ke hře','teamSetup(false)')+btn('Hrát sólo · '+parks[D.last].name,'setup(true)'))+
- btn('Historie her','historyView()')+btn('Moje disky','bag()')+'<a href="../">← Disc Caddie 5.2</a><center><small id="off">Příprava offline…</small></center>')
+ (D.game?(room()?'':btn('Nová hra','setup()')):(practice?'':btn('Vytvořit společnou hru','teamSetup(true)')+btn('Připojit se ke hře','teamSetup(false)'))+btn('Volné měření','freeSetup()')+btn('Hrát sólo · '+parks[D.last].name,'setup(true)'))+
+ btn('GPS diagnostika','gpsDiagnostic()')+(practice?'<a href="./">Zpět do skutečné hry</a>':'<a href="?test=1">Zkušební režim (bez ukládání)</a>')+btn('Historie her','historyView()')+btn('Moje disky','bag()')+'<a href="../">← Disc Caddie 5.2</a><center><small id="off">Příprava offline…</small></center>')
  navigator.serviceWorker?.ready.then(()=>{if(q('#off'))q('#off').textContent='Offline režim připraven · data v tomto zařízení'})
 }
+function freeSetup(){setup(false);if(q('#park')){q('#park').value='free';holes()}}
 function setup(quick=false){
  if(D.game&&!confirm('Uložit dosavadní kolo do historie a začít nové?'))return
  showPage(`<h2>Nová hra</h2><select id="park" onchange="holes()">${join(Object.values(parks).map(c=>`<option value="${c.id}" ${D.last===c.id?'selected':''}>${c.name}</option>`))}</select><div class="row"><select id="count" onchange="names()">${join(colors.map((_,i)=>`<option value="${i+1}">Hráči · ${i+1}</option>`))}</select><select id="start"></select></div><p>Jméno · GPS · uložit profil</p><datalist id="profiles">${join(D.profiles.map(x=>`<option value="${esc(x.name)}">`))}</datalist>${join(colors.map((c,i)=>`<label class="player"><i style="background:${c};flex:none"></i><input list="profiles" maxlength="24" value="${i?'':esc(D.profiles[0]?.name||'Ivo')}" placeholder="Hráč ${i+1}"><input type="checkbox" checked aria-label="GPS"><input type="checkbox" ${i?'':'checked'} aria-label="Uložit profil"></label>`))}`+btn('Začít kolo','begin()','cta')+btn('Zpět','home()'))
  holes();names();if(quick)begin()
 }
 function names(){document.querySelectorAll('.player').forEach((el,i)=>el.style.display=i<+q('#count').value?'flex':'none')}
-function holes(){q('#start').innerHTML=join(parks[q('#park').value].holes.map((_,i)=>`<option value="${i+1}">Jamka ${i+1}</option>`))}
+function holes(){q('#start').innerHTML=join(parks[q('#park').value].holes.map((_,i)=>`<option value="${i+1}">${q('#park').value==='free'?'Bez jamky':'Jamka '+(i+1)}</option>`))}
 function begin(){
  const players=Array.from(document.querySelectorAll('.player')).slice(0,+q('#count').value).map((el,i)=>{
  const [a,b,c]=el.querySelectorAll('input'),name=a.value.trim()||'Hráč '+(i+1),profile=D.profiles.find(x=>x.name===name)
@@ -1727,20 +1724,20 @@ function update(){teamChanged();save();game()}
 const count=x=>x.score??(x.shots.length+x.pen),rel=n=>n>0?'+'+n:n===0?'E':n
 function game(){
  g=D.game;h=g.holes.at(-1);r=h.rows[g.active];p=g.players[g.active]
- let last=r.shots.at(-1),a=r.pending?.a||last?.b,all=h.rows.every(x=>x.done),park=parks[g.course],d=discs.find(d=>d.name===p.disk)
+ let free=g.course==='free',last=r.shots.at(-1),a=r.pending?.a||last?.b,all=h.rows.every(x=>x.done),park=parks[g.course],d=discs.find(d=>d.name===p.disk)
  showPage(`<small>${park.name} · Dohráno ${g.holes.filter(l=>l.rows.every(x=>x.done)).length}/${park.holes.length} · ${gpsLabel(phone)}</small>
- <div class="row"><div><b>Jamka ${h.n} · Par ${h.par}</b><br><small>${esc(p.name)} · ${count(r)} hodů</small></div><div style="text-align:right"><small>${a?'Ke koši':last?'Poloha neznámá':'Z odpaliště'} ≈</small><br><span class="big">${last&&!a?'—':Math.round(dist(a||h.tee,h.basket))} m</span></div></div>
+ <div class="row"><div><b>${free?'Volné měření':'Jamka '+h.n+' · Par '+h.par}</b><br><small>${esc(p.name)} · ${count(r)} hodů</small></div><div style="text-align:right"><small>${free?'Poslední hod':a?'Ke koši':last?'Poloha neznámá':'Z odpaliště'} ≈</small><br><span class="big">${free?met(last?.m):last&&!a?'—':Math.round(dist(a||h.tee,h.basket))+' m'}</span></div></div>
  <div class="row tabs">${join(g.players.map((x,i)=>`<button class="${g.active===i?'on':''}" style="--c:${colors[(room()?.slot||0)+i]}" onclick="g.active=${i};update()">${esc(x.name)}<b>${count(h.rows[i])}${h.rows[i].pending?' •':h.rows[i].done?' ✓':''}</b></button>`))}</div>
  ${room()?teamMarkup():mapView(h,phone,g.active)}
  <small>${last?'Poslední hod · '+detail(last,h):'Orientační mapa · GPS se zapne při měření'}</small>`+
  (all?summary(g,h)+btn(g.holes.length===park.holes.length?'Výsledky kola':'DALŠÍ JAMKA','advance()','cta'):r.done?btn('Další hráč','switchNext()','cta'):
  `<div class="row">${btn(icon(d)+' '+esc(p.disk||'Změnit disk'),'choose()')}<select onchange="r.type=this.value;update()">${join(['Odhoz','Příhoz','Putt'].map(t=>`<option ${r.type===t?'selected':''}>${t}</option>`))}</select></div>
  <footer>${btn(r.pending?'ZAZNAMENAT DOPAD':p.gps?'ZAZNAMENAT ODHOZ':'+ HOD BEZ GPS','action()','cta')}
- <div class="row">${btn('Změnit disk','choose()')+btn('DO KOŠE','basket()')}</div></footer>
+ <div class="row">${btn('Změnit disk','choose()')+(free?'':btn('DO KOŠE','basket()'))}</div></footer>
  <div class="row">${btn('Ručně','manual()')+btn('OB +1','r.pen++;r.score=null;update()')+btn('Opravit','edit()')}</div>
  ${last?.b&&!r.pending?btn('Přeměřit místo odhozu','locate(startShot)'):''}`)+
  (r.done?btn('Opravit · '+esc(p.name),'edit()'):'')+
- `<details><summary>GPS, kalibrace a kolo</summary><label><input type="checkbox" ${D.slow?'checked':''} onchange="D.slow=this.checked;save()">Přesnější měření</label>`+btn('Zjistit polohu telefonu','locate(game)')+btn('Kalibrace jamky','calibrate()')+btn('Přeskočit jamku','advance(true)')+btn('Ukončit kolo','finish(true)')+'</details>'+btn('Uložit a odejít','home()'))
+ `<details><summary>GPS, kalibrace a kolo</summary><label><input type="checkbox" ${D.slow?'checked':''} onchange="D.slow=this.checked;save()">Přesnější měření</label>`+btn('Zjistit polohu telefonu','locate(game)')+btn('GPS diagnostika','gpsDiagnostic()')+(free?'':btn('Kalibrace jamky','calibrate()')+btn('Přeskočit jamku','advance(true)'))+btn('Ukončit kolo','finish(true)')+'</details>'+btn('Uložit a odejít','home()'))
  if(room()){paintTeam();if(!party)syncTeam()}
 }
 function switchNext(){g.active=h.rows.findIndex(x=>!x.done);update()}
@@ -1751,33 +1748,35 @@ function advance(skip=false){
 }
 function finish(ask=false){
  if(room())return leaveTeam()
- if(ask&&!confirm('Ukončit kolo a uložit do historie?'))return
+ if(ask&&!confirm(practice?'Ukončit zkušební kolo?':'Ukončit kolo a uložit do historie?'))return
  archiveRound()
 }
 function archiveRound(){
  D.history.unshift(g);D.game=null;save();report(0)
 }
 function gpsLabel(x){return x?['🟢','🟠','🔴'][x.acc<=5?0:x.acc<=10?1:2]+' GPS ±'+Math.ceil(x.acc)+' m':'GPS —'}
+let retryGPS;function locateRetry(){if(retryGPS)locate(retryGPS)}
 function locate(fn){
- popup('<h3 id="fix">Měřím GPS…</h3>Chvíli stůj na místě.')
- dlg.onclose=()=>cancel?.()
- cancel=measure(D.slow,acc=>q('#fix').textContent=gpsLabel({acc}),x=>{
- dlg.close();phone=x
+ cancel?.();retryGPS=fn;
+ popup('<h3 id="fix">Měřím GPS…</h3>Chvíli stůj na místě, až 27 s. Na iPhonu ponech aplikaci otevřenou.')
+ dlg.onclose=()=>{if(!dlg.open){cancel?.();cancel=null}}
+ cancel=measure(D.slow,acc=>{const fix=q('#fix');if(fix)fix.textContent=gpsLabel({acc})},x=>{
+ cancel=null;dlg.close();phone=x
  if(x.acc>10&&!confirm(gpsLabel(x)+' · Použít nepřesný bod?'))return
  fn(x)
- },err=>{dlg.close();alert(err)})
+ },err=>{cancel=null;popup('<h3>GPS se nepodařila</h3><p>'+esc(err)+'</p>'+btn('Zkusit znovu','locateRetry()','cta')+btn('GPS diagnostika','gpsDiagnostic()'))})
 }
 function action(){
  if(r.pending)return locate(b=>record(b))
  if(!p.gps)return record(null)
  let a=r.shots.at(-1)?.b
- if(a)startShot(a);else locate(startShot)
+ if(a&&g.course!=='free')startShot(a);else locate(startShot)
 }
 function startShot(a){r.pending={a,time:Date.now(),id:uid(),tee:!r.shots.length&&!r.pen};update()}
 function record(b,m=null,done=false){
- let a=r.pending?.a||r.shots.at(-1)?.b||null
+ let a=r.pending?.a||(g.course==='free'?null:r.shots.at(-1)?.b)||null
  r.shots.push({id:uid(),time:Date.now(),...r.pending,a,b,m:b?dist(a,b):m,disk:p.disk,diskId:discs.find(x=>x.name===p.disk)?.id??null,type:r.type,edited:m!==null})
- r.pending=null;r.score=null;r.done=done;r.type=b&&dist(b,h.basket)<=10?'Putt':'Příhoz'
+ r.pending=null;r.score=null;r.done=done;r.type=g.course==='free'?'Odhoz':b&&dist(b,h.basket)<=10?'Putt':'Příhoz'
  complete()
 }
 function complete(){if(r.done&&h.rows.some(x=>!x.done))switchNext();else update()}
@@ -1817,15 +1816,15 @@ function choose(){popup(join(discs.map((d,i)=>btn(icon(d)+' '+esc(d.name)+'<br><
 function pick(i){p.disk=discs[i]?.name||'';let profile=D.profiles.find(x=>x.id===p.id);if(profile)profile.disk=p.disk;update()}
 function detail(s,l){
  let before=dist(s.a,l.basket),after=dist(s.b,l.basket)
- return met(s.m)+(s.edited?' ručně':'')+(s.a&&s.b?' · ke koši '+met(before)+' → '+met(after)+' · přiblížení '+met(before-after)+' · GPS ±'+Math.ceil(s.a.acc)+' / ±'+Math.ceil(s.b.acc)+' m'+(s.m<=s.a.acc+s.b.acc?' · chyba může převýšit hod':''):'')
+ return met(s.m)+(s.edited?' ručně':'')+(s.a&&s.b&&!l.basket?' · GPS ±'+Math.ceil(s.a.acc)+' / ±'+Math.ceil(s.b.acc)+' m':'')+(s.a&&s.b&&l.basket?' · ke koši '+met(before)+' → '+met(after)+' · přiblížení '+met(before-after)+' · GPS ±'+Math.ceil(s.a.acc)+' / ±'+Math.ceil(s.b.acc)+' m'+(s.m<=s.a.acc+s.b.acc?' · chyba může převýšit hod':''):'')
 }
 function scoreLabel(x,l){
- if(!x.done)return '—'
+ if(l.par===0)return count(x)+' hodů';if(!x.done)return '—'
  let n=count(x),d=n-l.par
  return n+' · '+(n===1?'Ace':({'-2':'Eagle','-1':'Birdie',0:'Par',1:'Bogey',2:'Double bogey'})[d]||rel(d))+' ('+rel(d)+')'
 }
 function totals(z,i){
- let ls=z.holes.filter(l=>l.rows[i].done)
+ if(z.course==='free')return sum(z.holes.map(l=>count(l.rows[i])))+' hodů';let ls=z.holes.filter(l=>l.rows[i].done)
  return sum(ls.map(l=>count(l.rows[i])))+' ('+rel(sum(ls.map(l=>count(l.rows[i])-l.par)))+')'
 }
 function longest(shots){let ms=shots.map(s=>s.m).filter(Number.isFinite);return ms.length?met(Math.max(...ms)):'—'}
@@ -1840,10 +1839,10 @@ function report(i){
 }
 function historyView(){
  showPage('<h2>Historie her</h2>'+ (join(D.history.map((z,i)=>btn(parks[z.course].name+' · '+new Date(z.date).toLocaleString('cs-CZ'),'report('+i+')')))||'<p>Zatím bez dokončené hry.</p>')+
- '<section>Záloha zahrnuje jména i GPS body. Přenos mezi telefony je ruční.</section><div class="row">'+btn('Export JSON','backup()')+btn('CSV','exportCSV(rounds())')+'</div><label>Import JSON<input type="file" accept=".json" onchange="restore(this.files[0])"></label>'+btn('Zpět','home()'))
+ '<section>Záloha zahrnuje jména i GPS body. Přenos mezi telefony je ruční.</section><div class="row">'+btn('Export JSON','backup()')+btn('CSV','exportCSV(practice?[]:rounds())')+'</div><label>Import JSON<input type="file" accept=".json" onchange="restore(this.files[0])"></label>'+btn('Zpět','home()'))
 }
 function download(name,t,mime){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
-function backup(){download('DiscGolf_PLAY.json',JSON.stringify(D),'application/json')}
+function backup(){if(practice)return alert('Zkušební data se neexportují.');download('DiscGolf_PLAY.json',JSON.stringify(D),'application/json')}
 async function restore(file){
  if(practice||room())return alert('Nejdřív ukonči společnou hru.');if(!file)return
  try{
@@ -1852,7 +1851,7 @@ async function restore(file){
  for(let z of [...d.history,...(d.game?[d.game]:[])]){
  if(!Object.hasOwn(parks,z.course)||!z.holes.length||!(z.players.length>=1&&z.players.length<=5)||!Number.isInteger(z.active)||!z.players[z.active])throw Error()
  for(let l of z.holes){
- if(!l.tee||!l.basket||!Number.isInteger(l.n)||!parks[z.course].holes[l.n-1]||!Number.isFinite(l.par)||l.rows.length!==z.players.length)throw Error()
+ if((z.course!=='free'&&(!l.tee||!l.basket))||!Number.isInteger(l.n)||!parks[z.course].holes[l.n-1]||!Number.isFinite(l.par)||l.rows.length!==z.players.length)throw Error()
  for(let x of l.rows){
  if(!Array.isArray(x.shots)||!Number.isInteger(x.pen)||x.score!=null&&!Number.isInteger(x.score)||!Array.isArray(x.shots))throw Error()
  for(let s of x.shots)if(s.m!==null&&!Number.isFinite(s.m))throw Error()
@@ -1880,13 +1879,13 @@ function estimate(k){
  const w=x=>1/Math.max(2,x.acc)**2,avg=f=>sum(list.map(x=>x[f]*w(x)))/sum(list.map(w))
  return {n:list.length,orig,point:list.length?{lat:avg('lat'),lon:avg('lon')}:null}
 }
-function calibrate(){
+function calibrate(){if(practice||g.course==='free')return alert('Kalibrace je dostupná jen ve skutečné hře na hřišti.');
  const fmt=x=>x?[x.lat,x.lon].map(n=>Number(n).toFixed(6)).join(', '):'—'
  popup('<h3>Kalibrace · '+h.n+'</h3>'+join(['tee','basket'].map((k,i)=>{
  let e=estimate(k),key=g.course+'-'+h.n+'-'+k
  return `<section><b>${i?'Koš':'Odhoziště'}</b><br>Plán ${fmt(e.orig)}<br>Návrh ${fmt(e.point)}<br>Schváleno ${fmt(D.approved[key])}<br>Kvalitní kola ${e.n} · důvěra ${e.n<3?'nízká':e.n<6?'střední':'vyšší'}${e.n>=3?btn('Použít od příští hry','approve('+i+')'):''}</section>`
  }))+'Nejvýše jeden bod na kolo.'+btn('Stojím přímo u koše · změřit','dlg.close();setTimeout(()=>locate(x=>{h.measured={...x,id:uid()};teamChanged();save();calibrate()}),100)'))
 }
-function approve(i){let k=i?'basket':'tee';D.approved[g.course+'-'+h.n+'-'+k]=estimate(k).point;save();calibrate()}
+function approve(i){if(practice||g.course==='free')return;let k=i?'basket':'tee';D.approved[g.course+'-'+h.n+'-'+k]=estimate(k).point;save();calibrate()}
 
 </script></html>
