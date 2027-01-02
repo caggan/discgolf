@@ -3206,3 +3206,30 @@ window.hud5=function(el,g,action){
 if(['#sim','#train'].includes(location.hash)){let boot5=setInterval(()=>{if(S&&document.querySelector('header button')){clearInterval(boot5);sim5()}},100)}
 
 </script></body></html>
+
+<script>
+/* DiscGolf PLAY 1.0 */
+const originalLoad52=load52
+load52=async function(){
+ window.playData=()=>read52('play1')
+ if(parent!==window && location.hash==='#playData' && parent.location.origin===location.origin){
+ const current=await read52(courseKey)
+ S=current?.forest52?current:init()
+ await share52(false)
+ const point=p=>{let [lon,lat]=ll(p);return {lat,lon}}
+ parent.receive52({id:park52[0],name:course.name,holes:S.c.holes.map(h=>({tee:point(h.tee),basket:point(h.basket),par:h.par,length:h.length})),discs:S.discs})
+ return
+ }
+ await originalLoad52()
+ window.playCalibration=(await window.playData())?.approved||{}
+ window.playPoint=(i,k)=>{let p=window.playCalibration[park52[0]+'-'+(i+1)+'-'+k];return p?xy([p.lon,p.lat]):S.c.holes[i][k]}
+ const navPlay=()=>{
+ let header=document.querySelector('header')
+ if(!header.querySelector('a[href="play/"]')){
+ let a=document.createElement('a');a.href='play/';a.textContent='PLAY';a.style='color:#123;background:#cdf858;padding:7px;border-radius:12px;font-weight:bold'
+ header.insertBefore(a,header.querySelector('button'))
+ }}
+ new MutationObserver(navPlay).observe(document.querySelector('header'),{childList:true})
+ navPlay()
+}
+</script>
